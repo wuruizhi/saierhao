@@ -425,6 +425,28 @@ document.getElementById('pet-search-input')?.addEventListener('input', renderFil
 document.getElementById('pet-filter-type')?.addEventListener('change', renderFilteredPets);
 document.getElementById('pet-sort')?.addEventListener('change', renderFilteredPets);
 
+function getPetTalentInfo(pet) {
+  const ivs = pet.ivs ? (typeof pet.ivs === 'string' ? JSON.parse(pet.ivs) : pet.ivs) : {};
+  const totalIV = Object.values(ivs).reduce((a, b) => a + (b || 15), 0);
+  let grade = 'D', text = '差', color = 'var(--text-dim)';
+  if (totalIV >= 165) { grade = 'S'; text = '顶尖'; color = '#f59e0b'; }
+  else if (totalIV >= 135) { grade = 'A'; text = '优秀'; color = '#a855f7'; }
+  else if (totalIV >= 90) { grade = 'B'; text = '良好'; color = '#3b82f6'; }
+  else if (totalIV >= 50) { grade = 'C'; text = '一般'; color = '#22c55e'; }
+  return { grade, text, color, totalIV };
+}
+
+function getPetSpeciesRarity(petDef) {
+  if (!petDef || !petDef.baseStats) return { tier: 'N', text: '普通', color: '#22c55e' };
+  const bs = petDef.baseStats;
+  const bst = (bs.hp||0) + (bs.attack||0) + (bs.defense||0) + (bs.speed||0) + (bs.spAttack||0) + (bs.spDefense||0);
+  if (bst >= 580) return { tier: 'UR', text: '传说', color: '#ef4444' }; // Red
+  if (bst >= 480) return { tier: 'SSR', text: '史诗', color: '#f59e0b' }; // Orange
+  if (bst >= 400) return { tier: 'SR', text: '稀有', color: '#a855f7' }; // Purple
+  if (bst >= 300) return { tier: 'R', text: '高级', color: '#3b82f6' }; // Blue
+  return { tier: 'N', text: '普通', color: '#22c55e' }; // Green
+}
+
 function renderPetGrid(containerId, pets, isTeam){
   const grid = document.getElementById(containerId);
   grid.innerHTML = '';
@@ -434,7 +456,9 @@ function renderPetGrid(containerId, pets, isTeam){
     const hpColor = hpPct>50?'var(--hp-green)':hpPct>25?'var(--hp-yellow)':'var(--hp-red)';
     const card = document.createElement('div');
     card.className = 'pet-card glass-card';
-    card.innerHTML = `<div class="pet-sprite-container" id="pg-sprite-${p.id}"></div><div class="pet-name">${p.nickname}</div><div class="pet-level">Lv.${p.level} <span class="pet-type-badge type-${p.petDef?.type||'normal'}" style="font-size:11px;padding:1px 6px">${TYPE_ICONS[p.petDef?.type]||''}</span></div><div class="pet-hp-mini"><div class="pet-hp-mini-fill" style="width:${hpPct}%;background:${hpColor}"></div></div>`;
+    const talent = getPetTalentInfo(p);
+    const rarity = getPetSpeciesRarity(p.petDef);
+    card.innerHTML = `<div class="pet-sprite-container" id="pg-sprite-${p.id}"></div><div class="pet-name">${p.nickname} <span style="font-size:10px;color:${talent.color};border:1px solid ${talent.color};border-radius:3px;padding:0 2px;" title="决定个体属性成长高低">天资:${talent.grade}</span></div><div class="pet-level">Lv.${p.level} <span class="pet-type-badge type-${p.petDef?.type||'normal'}" style="font-size:11px;padding:1px 6px">${TYPE_ICONS[p.petDef?.type]||''}</span> <span style="font-size:10px;color:${rarity.color};font-weight:bold" title="决定该品种精灵的初始强度上限">种族:${rarity.tier}</span></div><div class="pet-hp-mini"><div class="pet-hp-mini-fill" style="width:${hpPct}%;background:${hpColor}"></div></div>`;
     card.addEventListener('click',()=>showPetDetail(p, isTeam));
     grid.appendChild(card);
     renderPetSprite(document.getElementById(`pg-sprite-${p.id}`), p.pet_id, 80);
@@ -447,20 +471,21 @@ function showPetDetail(pet, isTeam){
   modal.classList.add('active');
   const header = document.getElementById('pet-detail-header');
   
+  const talent = getPetTalentInfo(pet);
+  const rarity = getPetSpeciesRarity(pet.petDef);
   const ivs = pet.ivs ? JSON.parse(pet.ivs) : {};
   const evs = pet.evs ? JSON.parse(pet.evs) : {};
-  const totalIV = Object.values(ivs).reduce((a,b)=>a+(b||15), 0);
-  let potential = 'D';
-  let potColor = 'var(--text-dim)';
-  if (totalIV >= 170) { potential = 'S'; potColor = '#f59e0b'; }
-  else if (totalIV >= 140) { potential = 'A'; potColor = '#a855f7'; }
-  else if (totalIV >= 100) { potential = 'B'; potColor = '#3b82f6'; }
-  else if (totalIV >= 60) { potential = 'C'; potColor = '#22c55e'; }
 
   const natureStr = pet.nature ? `<span style="margin-left:8px;font-size:13px;color:var(--neon-purple);">性格: ${pet.nature}</span>` : '';
   const abilityStr = pet.ability || pet.petDef?.ability ? `<div style="margin-top:4px;font-size:13px;color:#facc15;">特性: ${pet.ability || pet.petDef.ability}</div>` : '';
   
-  header.innerHTML = `<div class="pet-sprite-container" id="pd-sprite"></div><div class="pet-name">${pet.nickname} <span style="font-size:14px;color:${potColor};border:1px solid ${potColor};border-radius:4px;padding:0 4px;">${potential}级</span>${natureStr}</div><div>Lv.${pet.level} · <span class="pet-type-badge type-${pet.petDef?.type||'normal'}">${TYPE_ICONS[pet.petDef?.type]||''} ${TYPE_NAMES[pet.petDef?.type]||''}系</span></div><div style="margin-top:4px;font-size:13px;color:var(--text-secondary)">HP: ${pet.current_hp}/${pet.max_hp}</div>${abilityStr}`;
+  header.innerHTML = `
+    <div class="pet-sprite-container" id="pd-sprite"></div>
+    <div class="pet-name">${pet.nickname} <span style="font-size:13px;color:${talent.color};border:1px solid ${talent.color};border-radius:4px;padding:0 4px;" title="决定这只精灵个体的潜力高低(满分186)，当前总资质: ${talent.totalIV}">天资: ${talent.grade} (${talent.text})</span> <span style="font-size:13px;color:${rarity.color};font-weight:bold;margin-left:4px" title="决定这个品种的精灵基础实力强弱">[种族: ${rarity.tier} ${rarity.text}]</span>${natureStr}</div>
+    <div>Lv.${pet.level} · <span class="pet-type-badge type-${pet.petDef?.type||'normal'}">${TYPE_ICONS[pet.petDef?.type]||''} ${TYPE_NAMES[pet.petDef?.type]||''}系</span></div>
+    <div style="margin-top:4px;font-size:13px;color:var(--text-secondary)">HP: ${pet.current_hp}/${pet.max_hp}</div>
+    ${abilityStr}
+  `;
   renderPetSprite(document.getElementById('pd-sprite'), pet.pet_id, 120);
 
   const stats = document.getElementById('pet-detail-stats');
@@ -698,13 +723,19 @@ async function checkAndPlayPlanetDialogue(mapId, step) {
     
     // Do not auto-play dialogues for npc_talk steps, as they are triggered by clicking the NPC
     if (stepData.type === 'npc_talk') return;
+    // Don't replay battle/boss_battle dialogues if already seen this session
+    if (stepData.type === 'battle' || stepData.type === 'boss_battle') {
+      const seenKey = 'seen_dialogue_' + mapId + '_' + step;
+      if (sessionStorage.getItem(seenKey)) return;
+      sessionStorage.setItem(seenKey, '1');
+    }
     
     // Play start dialogues if they exist
     const dialogues = stepData.startDialogues || [];
     if (dialogues.length === 0) {
       if (stepData.type === 'dialogue') {
         // If it's a pure dialogue step with no text (shouldn't happen), just advance
-        API.advanceStoryQuest(mapId).then(() => loadStoryQuests());
+        API.advanceStoryQuest(mapId).then((advRes) => loadStoryQuests());
       }
       return;
     }
@@ -721,7 +752,8 @@ async function checkAndPlayPlanetDialogue(mapId, step) {
       q.push({
         name: d.character,
         text: d.text,
-        spriteUrl: spriteUrl
+        spriteUrl: spriteUrl,
+        action: d.action
       });
     });
     
@@ -729,16 +761,35 @@ async function checkAndPlayPlanetDialogue(mapId, step) {
     const playNext = () => {
       if (idx < q.length) {
         const d = q[idx++];
-        showDialogue(d.name, d.text, d.spriteUrl, playNext);
+        showDialogue(d.name, d.text, d.spriteUrl, playNext, d.action);
       } else {
         // Dialogue finished
         if (stepData.type === 'dialogue') {
           // If it's a dialogue-only step, advance the quest automatically
-          API.advanceStoryQuest(mapId).then(() => {
+          API.advanceStoryQuest(mapId).then((advRes) => {
+            if (advRes && advRes.rewards) {
+              const parts = [];
+              if (advRes.rewards.money) parts.push('💰 ' + advRes.rewards.money);
+              if (advRes.rewards.exp) parts.push('✨ 经验 ' + advRes.rewards.exp);
+              if (parts.length > 0) toast('获得: ' + parts.join(', '));
+            }
             loadStoryQuests(); // refresh tracker
             // Maybe check next step's dialogue immediately?
             checkAndPlayPlanetDialogue(mapId, step + 1);
           });
+        } else if (stepData.type === 'boss_battle') {
+          // Auto-trigger the boss battle
+          let attempts = 0;
+          const tryClickBoss = () => {
+            const bossEl = document.querySelector('.scene-boss');
+            if (bossEl) {
+              bossEl.click();
+            } else if (attempts < 10) {
+              attempts++;
+              setTimeout(tryClickBoss, 300);
+            }
+          };
+          setTimeout(tryClickBoss, 300);
         }
       }
     };
@@ -1281,13 +1332,13 @@ async function doBattleAction(skillId){
             else if (d.avatar && d.avatar.startsWith('npc_')) spriteUrl = `/img/npcs/${d.avatar}.png`;
             else if (d.avatar && d.avatar.startsWith('boss_')) spriteUrl = `/img/pets/${d.avatar.split('_')[1]}.png`;
             else if (d.avatar === 'rogers') spriteUrl = '/img/npcs/npc_engineer.png';
-            eq.push({ name: d.character, text: d.text, spriteUrl: spriteUrl });
+            eq.push({ name: d.character, text: d.text, spriteUrl: spriteUrl, action: d.action });
           });
           let eidx = 0;
           const playEndNext = () => {
             if (eidx < eq.length) {
               const d = eq[eidx++];
-              showDialogue(d.name, d.text, d.spriteUrl, playEndNext);
+              showDialogue(d.name, d.text, d.spriteUrl, playEndNext, d.action);
             } else {
               retFn();
             }
@@ -1692,9 +1743,10 @@ function renderPokedex() {
       const grid = document.createElement('div');
       grid.className = 'dex-grid';
       typePets.forEach(pet => {
+        const rarity = getPetSpeciesRarity(pet);
         const card = document.createElement('div');
         card.className = `dex-card type-${pet.type}`;
-        card.innerHTML = `<div class="dex-card-sprite" id="dex-sp-${pet.id}"></div><div class="dex-card-name">${pet.name}</div><div class="dex-card-form">${pet.form}</div>`;
+        card.innerHTML = `<div class="dex-card-sprite" id="dex-sp-${pet.id}"></div><div class="dex-card-name">${pet.name}</div><div class="dex-card-form">${pet.form} <span style="font-size:10px;color:${rarity.color};font-weight:bold;margin-left:4px">[种族:${rarity.tier}]</span></div>`;
         card.addEventListener('click', () => showDexDetail(pet));
         grid.appendChild(card);
         setTimeout(() => renderPetSprite(document.getElementById(`dex-sp-${pet.id}`), pet.id, 64, true), 0);
@@ -1779,6 +1831,7 @@ function showDexDetail(pet) {
       <div class="dex-detail-badges">
         <span class="pet-type-badge type-${pet.type}">${TYPE_ICONS[pet.type]||''} ${TYPE_NAMES[pet.type]||''}系</span>
         <span class="dex-form-badge">${pet.form}</span>
+        <span style="font-size:12px;color:${getPetSpeciesRarity(pet).color};font-weight:bold;padding:2px 8px;border:1px solid ${getPetSpeciesRarity(pet).color};border-radius:12px;" title="决定这个品种的精灵基础实力强弱">种族阶层: ${getPetSpeciesRarity(pet).tier} ${getPetSpeciesRarity(pet).text}</span>
         ${pet.isBossLine ? '<span class="dex-boss-badge">👑 Boss系列</span>' : ''}
       </div>
       <p class="dex-detail-desc">${pet.description}</p>
@@ -2306,14 +2359,69 @@ document.querySelectorAll('#section-quests .pokedex-tabs .pokedex-tab').forEach(
 let dialogueQueue = [];
 let isDialoguePlaying = false;
 
-function showDialogue(name, text, spriteUrl, callback) {
-  dialogueQueue.push({ name, text, spriteUrl, callback });
+
+function clearDialogueEffects() {
+  const container = document.getElementById('app-container');
+  if (container) container.classList.remove('shake-effect');
+  
+  const spawns = document.querySelectorAll('.dynamic-spawn');
+  spawns.forEach(el => el.remove());
+}
+
+function handleDialogueAction(action) {
+  if (!action) return;
+  
+  if (action === 'shake') {
+    const container = document.getElementById('app-container');
+    if (container) {
+      container.classList.remove('shake-effect');
+      void container.offsetWidth; // trigger reflow
+      container.classList.add('shake-effect');
+    }
+  } else if (action === 'flash') {
+    const flash = document.createElement('div');
+    flash.className = 'flash-effect';
+    document.body.appendChild(flash);
+    setTimeout(() => {
+      if (document.body.contains(flash)) document.body.removeChild(flash);
+    }, 800);
+  } else if (action.startsWith('spawn_npc:')) {
+    const npcId = action.split(':')[1];
+    const spawn = document.createElement('img');
+    spawn.src = `/img/npcs/${npcId}.png`;
+    spawn.className = 'dynamic-spawn';
+    document.getElementById('scene-view').appendChild(spawn);
+  } else if (action.startsWith('spawn_pet:')) {
+    const petId = action.split(':')[1];
+    const spawn = document.createElement('img');
+    spawn.src = `/img/pets/${petId}.png`;
+    spawn.className = 'dynamic-spawn';
+    document.getElementById('scene-view').appendChild(spawn);
+  }
+}
+
+function showDialogue(name, text, spriteUrl, callback, action) {
+  dialogueQueue.push({ name, text, spriteUrl, callback, action });
   if (!isDialoguePlaying) {
     playNextDialogue();
   }
 }
 
 let _dialogueAdvanceHandler = null;
+
+function clearDialogue() {
+  dialogueQueue = [];
+  isDialoguePlaying = false;
+  const overlay = document.getElementById('dialogue-overlay');
+  if (overlay) overlay.classList.remove('active');
+  if (_dialogueAdvanceHandler) {
+    overlay.removeEventListener('click', _dialogueAdvanceHandler);
+    overlay.removeEventListener('touchend', _dialogueAdvanceHandler);
+    _dialogueAdvanceHandler = null;
+  }
+  clearDialogueEffects();
+}
+window.clearDialogue = clearDialogue;
 
 function playNextDialogue() {
   const overlay = document.getElementById('dialogue-overlay');
@@ -2328,6 +2436,7 @@ function playNextDialogue() {
   if (dialogueQueue.length === 0) {
     overlay.classList.remove('active');
     isDialoguePlaying = false;
+    clearDialogueEffects();
     return;
   }
   
@@ -2340,6 +2449,10 @@ function playNextDialogue() {
   
   nameEl.textContent = dialog.name;
   textEl.innerHTML = dialog.text;
+  
+  if (dialog.action) {
+    handleDialogueAction(dialog.action);
+  }
   
   // Set avatar with fallback
   if (dialog.spriteUrl) {
@@ -3018,10 +3131,11 @@ function renderBasePetsList() {
     itemEl.className = `glass-card`;
     itemEl.style.cssText = `padding:10px; display:flex; align-items:center; gap:10px;`;
     
+    const talent = getPetTalentInfo(pet);
     itemEl.innerHTML = `
       <div style="width:40px; height:40px; background:var(--glass-bg); border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden;" id="base-pet-icon-${pet.id}"></div>
       <div style="flex:1">
-        <div style="font-weight:bold;">${pet.nickname}</div>
+        <div style="font-weight:bold;">${pet.nickname} <span style="font-size:10px;color:${talent.color};border:1px solid ${talent.color};border-radius:3px;padding:0 2px;">天资:${talent.grade}</span></div>
         <div style="font-size:12px; color:var(--text-dim);">Lv.${pet.level}</div>
       </div>
       <button class="btn btn-sm ${inBase ? 'btn-danger' : 'btn-primary'}">${inBase ? '收回' : '放入'}</button>

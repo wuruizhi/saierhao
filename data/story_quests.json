@@ -8,7 +8,7 @@
           "name": "异常的求救信号",
           "description": "赛尔号收到了一段来自火焰星的断续信号，前往【熔岩入口】寻找发信人。",
           "type": "npc_talk",
-          "targetId": "npc_elder_fire",
+          "targetId": "npc_baru",
           "startDialogues": [
             {
               "character": "玩家",
@@ -16,19 +16,19 @@
               "text": "就是这里了……探测器显示信号源在附近。"
             },
             {
-              "character": "受伤的矿工",
+              "character": "矿工队长·巴鲁",
               "avatar": "npc_miner",
-              "text": "救命……海盗……他们不是来挖矿的！"
+              "text": "救命……咳咳……欧比海盗……他们不是来挖矿的！"
+            },
+            {
+              "character": "矿工队长·巴鲁",
+              "avatar": "npc_miner",
+              "text": "他们在抢夺‘火之原石’！而且带来了一台可怕的机器，让周围的精灵都狂暴化了……"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "你受伤了！海盗到底在找什么？"
-            },
-            {
-              "character": "受伤的矿工",
-              "avatar": "npc_miner",
-              "text": "他们在找‘火之石板’，那是封印地核能量的钥匙！快去阻止他们，周围的精灵已经被污染狂暴化了！"
+              "text": "你受伤了，快回飞船治疗！剩下的交给我吧！"
             }
           ],
           "endDialogues": [],
@@ -41,7 +41,7 @@
         {
           "step": 1,
           "name": "杀出重围",
-          "description": "在【熔岩入口】或【烈焰峡谷】击败3只狂暴的火系精灵。",
+          "description": "在【熔岩入口】击败3只狂暴的火系精灵，为巴鲁争取撤退时间。",
           "type": "battle",
           "targetId": null,
           "targetCount": 3,
@@ -50,7 +50,7 @@
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "呼……精灵们恢复理智了。必须赶快深入峡谷！"
+              "text": "呼……周围暂时安全了，必须赶紧追上海盗！"
             }
           ],
           "rewards": {
@@ -60,80 +60,107 @@
         },
         {
           "step": 2,
-          "name": "智者的秘密",
-          "description": "前往【烈焰峡谷】，向烈焰智者询问‘火之石板’的下落。",
-          "type": "npc_talk",
-          "targetId": "npc_miner",
-          "startDialogues": [
-            {
-              "character": "烈焰智者",
-              "avatar": "npc_elder_fire",
-              "text": "年轻的赛尔，我感受到了你身上的纯粹能量。"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "智者，海盗正在寻找火之石板，我们必须阻止他们！"
-            },
-            {
-              "character": "烈焰智者",
-              "avatar": "npc_elder_fire",
-              "text": "太迟了……他们已经用一种黑色的能量炸开了核心入口。那种黑暗气息，不像是海盗能拥有的。"
-            },
-            {
-              "character": "烈焰智者",
-              "avatar": "npc_elder_fire",
-              "text": "去火山核心吧，炎皇正在独自对抗那股黑暗！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 800,
-            "exp": 300
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "炎皇的决意",
-          "description": "进入【火山核心】，帮助焱龙帝·炎皇击退海盗。",
+          "name": "海盗的阻击",
+          "description": "在【烈焰峡谷】深处找到了海盗先锋，击败他！",
           "type": "boss_battle",
-          "targetId": 21,
+          "targetId": "boss_4",
           "targetCount": 1,
           "startDialogues": [
             {
-              "character": "焱龙帝·炎皇",
-              "avatar": "boss_21",
-              "text": "咳……这股黑暗力量，竟然能侵蚀我的火焰！"
-            },
-            {
               "character": "玩家",
               "avatar": "player",
-              "text": "炎皇！我来帮你！"
+              "text": "站住！把‘火之原石’放下！"
             },
             {
-              "character": "焱龙帝·炎皇",
-              "avatar": "boss_21",
-              "text": "小心！那些被黑暗污染的火焰已经失去了控制，证明你有驾驭这烈焰的资格吧！"
+              "character": "海盗先锋",
+              "avatar": "npc_pirate",
+              "text": "哈哈哈！小铁皮，你来晚了！能量抽取装置已经启动！",
+              "action": "shake"
+            },
+            {
+              "character": "海盗先锋",
+              "avatar": "npc_pirate",
+              "text": "就让我【暗影刺客】来教训教训你！",
+              "action": "spawn_pet:4"
             }
           ],
           "endDialogues": [
             {
-              "character": "焱龙帝·炎皇",
-              "avatar": "boss_21",
-              "text": "你做的很好。海盗虽然逃了，但他们带走了一块石板碎片。这【火之印记】交给你，去寻找其他星球的守护者，事情远没有那么简单。"
+              "character": "海盗先锋",
+              "avatar": "npc_pirate",
+              "text": "可恶……就算你赢了我，地核的封印也已经被破坏了！"
+            }
+          ],
+          "rewards": {
+            "money": 2000,
+            "exp": 1000,
+            "items": [
+              {
+                "itemId": "capture_capsule",
+                "quantity": 3
+              }
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "name": "炎帝之怒",
+          "description": "地核封印被破坏，火焰星守护神【焱龙帝】狂暴觉醒！击败它以平息怒火！",
+          "type": "boss_battle",
+          "targetId": "boss_7",
+          "targetCount": 1,
+          "startDialogues": [
+            {
+              "character": "系统警报",
+              "avatar": "rogers",
+              "text": "警告！检测到极其恐怖的能量反应从地底喷发！",
+              "action": "shake"
+            },
+            {
+              "character": "系统警报",
+              "avatar": "rogers",
+              "text": "能量指数突破临界值——",
+              "action": "flash"
+            },
+            {
+              "character": "焱龙帝",
+              "avatar": "boss_7",
+              "text": "愚蠢的入侵者……竟敢触碰禁忌的力量……",
+              "action": "spawn_pet:7"
+            },
+            {
+              "character": "焱龙帝",
+              "avatar": "boss_7",
+              "text": "化为灰烬吧！！！",
+              "action": "shake"
+            }
+          ],
+          "endDialogues": [
+            {
+              "character": "焱龙帝",
+              "avatar": "boss_7",
+              "text": "这股熟悉的波导……难道你不是海盗？"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "我明白了，这股黑暗力量一定还有更大的阴谋！"
+              "text": "我们是赛尔机器人，是来阻止海盗的！"
+            },
+            {
+              "character": "焱龙帝",
+              "avatar": "boss_7",
+              "text": "原来如此……但火之原石已经被他们夺走了。整个星系即将陷入混乱……去吧，赛尔，去其他星球阻止他们！"
             }
           ],
           "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
+            "money": 5000,
+            "exp": 3000,
+            "items": [
+              {
+                "itemId": "medium_potion",
+                "quantity": 5
+              }
+            ]
           }
         }
       ]
@@ -143,38 +170,38 @@
       "steps": [
         {
           "step": 0,
-          "name": "黑色的海潮",
-          "description": "抵达【浅海沙滩】，向老水手打听海洋星的异常。",
+          "name": "变质的海水",
+          "description": "海洋星的水质检测报告严重超标，前往【浅海海滩】寻找海洋学者蓝波。",
           "type": "npc_talk",
-          "targetId": "npc_sailor",
+          "targetId": "npc_rambo",
           "startDialogues": [
             {
-              "character": "老水手",
-              "avatar": "npc_sailor",
-              "text": "唉，这大海已经不是从前的大海了。昨天退潮时，海水竟然变成了深紫色！"
+              "character": "海洋学者·蓝波",
+              "avatar": "npc_elder_fire",
+              "text": "唉，这些美丽的海水晶莹剔透，如今却变成了这样……"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "深紫色的海水？难道和火焰星的黑暗气息有关？"
+              "text": "蓝波学者，到底发生了什么事？"
             },
             {
-              "character": "老水手",
-              "avatar": "npc_sailor",
-              "text": "不知道，但我看到海盗把一些奇怪的装置扔进了海里。现在浅海的精灵全疯了！"
+              "character": "海洋学者·蓝波",
+              "avatar": "npc_elder_fire",
+              "text": "是欧比海盗！他们向海里排放了剧毒物质，企图逼走守护神，抢夺‘水之原石’。水系精灵们都变异了！"
             }
           ],
           "endDialogues": [],
           "rewards": {
-            "money": 500,
-            "exp": 200
+            "money": 600,
+            "exp": 300
           },
           "targetCount": 1
         },
         {
           "step": 1,
-          "name": "净化水域",
-          "description": "在【浅海沙滩】击败3只变异的水系精灵。",
+          "name": "净化海洋",
+          "description": "击退3只发生变异的水系精灵，让它们清醒过来。",
           "type": "battle",
           "targetId": null,
           "targetCount": 3,
@@ -183,121 +210,84 @@
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "水质污染得太严重了，必须找到海盗的装置。"
+              "text": "看来只是受到毒素影响。学者给了我深海抗压服，现在得潜入海底找海盗算账了！"
             }
           ],
           "rewards": {
-            "money": 1000,
-            "exp": 500
+            "money": 1200,
+            "exp": 600
           }
         },
         {
           "step": 2,
-          "name": "人鱼的眼泪",
-          "description": "潜入【珊瑚迷宫】，寻找人鱼公主了解情况。",
-          "type": "npc_talk",
-          "targetId": "npc_mermaid",
-          "startDialogues": [
-            {
-              "character": "人鱼公主",
-              "avatar": "npc_mermaid",
-              "text": "呜呜呜……海神大人他……他被黑色的锁链困住了！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "又是那股黑暗力量吗？海盗到底用了什么手段？"
-            },
-            {
-              "character": "人鱼公主",
-              "avatar": "npc_mermaid",
-              "text": "海盗首领带来了一颗黑色的珠子，它不仅污染了水源，还在抽取海神大人的生命力！求求你救救他！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 800,
-            "exp": 300
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "挣脱锁链",
-          "description": "抵达【深海遗迹】，击败暴走的渊鲲王·海神！",
+          "name": "击碎潜艇",
+          "description": "在【深海漩涡】击败海盗控制的海洋Boss，拯救水源！",
           "type": "boss_battle",
-          "targetId": 24,
+          "targetId": null,
           "targetCount": 1,
           "startDialogues": [
             {
-              "character": "渊鲲王·海神",
-              "avatar": "boss_24",
-              "text": "杀戮……毁灭……将一切卷入深渊……！"
+              "character": "海盗突击队员",
+              "avatar": "npc_mutant_hunter",
+              "text": "老大，发现一只赛尔号的机器人！"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "他完全失去理智了，只能先用战斗消耗那股黑暗能量！"
+              "text": "你们这群污染海洋的混蛋，把水之原石交出来！"
             }
           ],
           "endDialogues": [
             {
-              "character": "渊鲲王·海神",
-              "avatar": "boss_24",
-              "text": "咳……感谢你击碎了那颗黑暗之珠。海盗自称这股力量来自‘虚空’。"
-            },
-            {
-              "character": "渊鲲王·海神",
-              "avatar": "boss_24",
-              "text": "带着这枚【水之印记】去丛林星吧，那里是生命的源泉，决不能让虚空染指。"
+              "character": "玩家",
+              "avatar": "player",
+              "text": "毒素源头终于切断了，水之原石也安全了。干得好！"
             }
           ],
           "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
+            "money": 4000,
+            "exp": 2500
           }
         }
       ]
     },
     "3": {
-      "planetName": "丛林星",
+      "planetName": "克洛斯星",
       "steps": [
         {
           "step": 0,
-          "name": "枯萎的生命树",
-          "description": "前往【林间小道】，向游侠了解森林的现状。",
+          "name": "枯萎的神树",
+          "description": "克洛斯星的植被面积在急剧减少，去【克洛斯林间】询问守林人莉娅。",
           "type": "npc_talk",
-          "targetId": "npc_ranger",
+          "targetId": "npc_lia",
           "startDialogues": [
             {
-              "character": "游侠",
-              "avatar": "npc_ranger",
-              "text": "你来晚了。虚空的腐化已经蔓延到了这颗星球。"
+              "character": "玩家",
+              "avatar": "player",
+              "text": "这里的树木竟然都干枯了，发生了什么？"
+            },
+            {
+              "character": "守林人·莉娅",
+              "avatar": "npc_fairy",
+              "text": "呜呜……海盗们开着巨型伐木机，想要挖出埋在神树根部的‘草之原石’。"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "海盗已经来过了吗？"
-            },
-            {
-              "character": "游侠",
-              "avatar": "npc_ranger",
-              "text": "不，这次不仅仅是海盗。我看到一群浑身散发着黑气的人……他们把毒气发生器种在了生命树的根部。先去帮我收集一些光之露珠延缓枯萎吧。"
+              "text": "这也太可恶了！我这就去阻止他们。"
             }
           ],
           "endDialogues": [],
           "rewards": {
-            "money": 500,
-            "exp": 200
+            "money": 700,
+            "exp": 400
           },
           "targetCount": 1
         },
         {
           "step": 1,
-          "name": "微光希望",
-          "description": "在丛林星击败3只草系精灵，收集光之露珠。",
+          "name": "保护森林",
+          "description": "清理3只被海盗伐木声惊扰而暴走的草系精灵。",
           "type": "battle",
           "targetId": null,
           "targetCount": 3,
@@ -306,746 +296,84 @@
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "收集够了！赶紧送去深处。"
+              "text": "抱歉，让你们受惊了。接下来就是修理那些海盗了！"
             }
           ],
           "rewards": {
-            "money": 1000,
-            "exp": 500
+            "money": 1500,
+            "exp": 800
           }
         },
         {
           "step": 2,
-          "name": "花仙子的指引",
-          "description": "进入【蘑菇森林】，将露珠交给花仙子。",
-          "type": "npc_talk",
-          "targetId": "npc_fairy",
-          "startDialogues": [
-            {
-              "character": "花仙子",
-              "avatar": "npc_fairy",
-              "text": "谢谢你，光之露珠能稍微净化空气。但真正的危机在古树之心。"
-            },
-            {
-              "character": "花仙子",
-              "avatar": "npc_fairy",
-              "text": "森灵大人正在用全部力量对抗虚空腐化，他快撑不住了。那群黑衣人自称是‘虚空教团’！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "虚空教团？海盗原来和他们勾结在了一起！我这就去古树之心！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 800,
-            "exp": 300
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "古树的悲鸣",
-          "description": "前往【古树之心】，唤醒蛮荒古树·森灵。",
+          "name": "摧毁伐木机",
+          "description": "在【神树之巅】击退海盗控制的草系Boss！",
           "type": "boss_battle",
-          "targetId": 27,
+          "targetId": null,
           "targetCount": 1,
           "startDialogues": [
             {
-              "character": "蛮荒古树·森灵",
-              "avatar": "boss_27",
-              "text": "不要过来……我……快控制不住……毁灭的冲动了……"
+              "character": "海盗伐木工",
+              "avatar": "npc_cyborg_rebel",
+              "text": "原石就在神树的中心！马上就能拿到手了！"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "森灵大人！坚持住，我这就帮你打散腐化！"
+              "text": "休想得逞！尝尝正义的铁拳吧！"
             }
           ],
           "endDialogues": [
             {
-              "character": "蛮荒古树·森灵",
-              "avatar": "boss_27",
-              "text": "孩子，你身上的星辰之光非常温暖。虚空教团的目标是收集五大星球的本源，开启深渊之门。"
-            },
-            {
-              "character": "蛮荒古树·森灵",
-              "avatar": "boss_27",
-              "text": "收下【草之印记】，去雷霆星警告雷帝，不要中了他们的圈套。"
+              "character": "守林人·莉娅",
+              "avatar": "npc_fairy",
+              "text": "谢谢你，小赛尔！森林终于保住了。草之原石会重新滋养这片土地的。"
             }
           ],
           "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
+            "money": 5000,
+            "exp": 3000
           }
         }
       ]
     },
     "4": {
-      "planetName": "雷霆星",
+      "planetName": "赫尔卡星",
       "steps": [
         {
           "step": 0,
-          "name": "引雷之塔",
-          "description": "在【雷鸣平原】寻找雷电工程师。",
+          "name": "断电危机",
+          "description": "赫尔卡星发生大面积停电，前往【赫尔卡飞船】寻找电气工程师帕克。",
           "type": "npc_talk",
-          "targetId": "npc_engineer",
+          "targetId": "npc_park",
           "startDialogues": [
             {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "这里的雷电怎么会如此狂暴，连天空都变成了暗红色？"
-            },
-            {
-              "character": "雷电工程师",
+              "character": "工程师·帕克",
               "avatar": "npc_engineer",
-              "text": "虚空教团建造了‘逆源引雷塔’！他们不仅在抽取雷霆星的能量，还在向地核注入虚空物质！"
+              "text": "糟了糟了！主控室被海盗黑客入侵了！"
             },
             {
-              "character": "雷电工程师",
+              "character": "玩家",
+              "avatar": "player",
+              "text": "不要慌，到底是怎么回事？"
+            },
+            {
+              "character": "工程师·帕克",
               "avatar": "npc_engineer",
-              "text": "我的仪器都烧毁了，你能帮我收集静电线圈，重启雷达吗？"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "重启雷达",
-          "description": "在雷霆星击败3只电系精灵，收集静电线圈。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "线圈拿到了，工程师说教团的核心在闪电峡谷。"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "守卫的陨落",
-          "description": "在【闪电峡谷】寻找神殿守卫。",
-          "type": "npc_talk",
-          "targetId": "npc_guard",
-          "startDialogues": [
-            {
-              "character": "神殿守卫",
-              "avatar": "npc_guard",
-              "text": "咳咳……你来晚了……雷帝大人他……"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "发生了什么？"
-            },
-            {
-              "character": "神殿守卫",
-              "avatar": "npc_guard",
-              "text": "虚空使者用诡计刺伤了雷帝，并将虚空之刃留在了他的体内。雷帝大人为了不波及整颗星球，把自己封锁在了殿堂里……"
+              "text": "他们改写了机械精灵的程序，试图抽干‘电之原石’的能量！我这里有一个系统后门密匙，你快去主控室重启系统！"
             }
           ],
           "endDialogues": [],
           "rewards": {
             "money": 800,
-            "exp": 300
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "拔出虚空之刃",
-          "description": "进入【雷神殿堂】，击败天雷兽·雷帝！",
-          "type": "boss_battle",
-          "targetId": 30,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "天雷兽·雷帝",
-              "avatar": "boss_30",
-              "text": "退后！雷霆……将无差别地粉碎一切！！！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "得想办法在战斗中拔出他背上的那把黑色短刃！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "天雷兽·雷帝",
-              "avatar": "boss_30",
-              "text": "狂暴的雷电终于平息了……虚空教团已经集齐了五大本源之四。他们去了光暗星！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "光暗星？传说中封印着最终魔神的地方？"
-            },
-            {
-              "character": "天雷兽·雷帝",
-              "avatar": "boss_30",
-              "text": "没错，带上【雷之印记】，决战的时刻到了！"
-            }
-          ],
-          "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
-          }
-        }
-      ]
-    },
-    "5": {
-      "planetName": "光暗星",
-      "steps": [
-        {
-          "step": 0,
-          "name": "晨曦的黄昏",
-          "description": "在【晨曦之地】向光之祭司了解最终的危机。",
-          "type": "npc_talk",
-          "targetId": "npc_priest",
-          "startDialogues": [
-            {
-              "character": "光之祭司",
-              "avatar": "npc_priest",
-              "text": "你终于来了，命运的破局者。光与暗的平衡已经被彻底打破了。"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "虚空教团的人在哪里？"
-            },
-            {
-              "character": "光之祭司",
-              "avatar": "npc_priest",
-              "text": "他们正在用前四个星球的本源，献祭给永夜深渊，企图唤醒虚空魔神！你必须先清理外围的虚空衍生物！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "撕裂黑暗",
-          "description": "在光暗星击败3只虚空衍生物（精灵）。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "这些怪物太难缠了。得赶紧去黄昏边界！"
-            }
-          ],
-          "rewards": {
-            "money": 1500,
-            "exp": 1000
-          }
-        },
-        {
-          "step": 2,
-          "name": "先知的赌注",
-          "description": "在【黄昏边界】找到暗影先知。",
-          "type": "npc_talk",
-          "targetId": "npc_oracle",
-          "startDialogues": [
-            {
-              "character": "暗影先知",
-              "avatar": "npc_oracle",
-              "text": "预言中的毁灭已经降临，虚空魔神已经睁开了它的眼睛……"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "哪怕只有万分之一的机会，我也要把它的眼睛闭上！"
-            },
-            {
-              "character": "暗影先知",
-              "avatar": "npc_oracle",
-              "text": "呵呵，勇敢的灵魂。四枚印记在你的胸前共鸣，去吧，深渊就在前方！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 800,
-            "exp": 300
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "虚空降临",
-          "description": "深入【永夜深渊】，决战虚空魔神·混沌！",
-          "type": "boss_battle",
-          "targetId": 33,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "虚空教团首领",
-              "avatar": "npc_oracle",
-              "text": "来不及了，卑微的蝼蚁！伟大的混沌已经降临！"
-            },
-            {
-              "character": "虚空魔神·混沌",
-              "avatar": "boss_33",
-              "text": "吾乃混沌……万物皆归于虚无！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "只要星辰之光不灭，宇宙就不会终结！看招！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "虚空魔神·混沌",
-              "avatar": "boss_33",
-              "text": "这股光芒……居然……"
-            },
-            {
-              "character": "船长罗杰",
-              "avatar": "rogers",
-              "text": "（通讯器）太棒了小赛尔！监测显示虚空能量正在坍缩，你拯救了整个星系！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "船长，虚空教团的首领逃走了，这场战斗恐怕只是个开始……"
-            }
-          ],
-          "rewards": {
-            "money": 10000,
-            "items": {
-              "capsule_legend": 1
-            }
-          }
-        }
-      ]
-    },
-    "6": {
-      "planetName": "冰霜星",
-      "steps": [
-        {
-          "step": 0,
-          "name": "极寒的追踪",
-          "description": "赛尔号追踪虚空教团的残党来到了冰霜星。在【冰晶平原】向迷失的探险家打听线索。",
-          "type": "npc_talk",
-          "targetId": "npc_lost_explorer",
-          "startDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "大叔，你有没有看到一群穿着黑长袍的人经过这里？"
-            },
-            {
-              "character": "迷失的探险家",
-              "avatar": "npc_lost_explorer",
-              "text": "阿嚏！黑长袍……我看到了，他们往冰封深处去了！"
-            },
-            {
-              "character": "迷失的探险家",
-              "avatar": "npc_lost_explorer",
-              "text": "他们还用某种邪恶的法术激怒了原本温顺的冰霜精灵，现在到处都很危险！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "极寒考验",
-          "description": "在【寒冰洞窟】或【冰晶平原】击败3只狂暴的冰系精灵。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "呼，冻死我了，必须尽快找到冰霜女巫问清楚。"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
             "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "女巫的警告",
-          "description": "在【寒冰洞窟】找到冰霜女巫。",
-          "type": "npc_talk",
-          "targetId": "npc_ice_witch",
-          "startDialogues": [
-            {
-              "character": "冰霜女巫",
-              "avatar": "npc_ice_witch",
-              "text": "你身上有四大星系守护者的印记……看来你就是那个打破了混沌的赛尔。"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "女巫，虚空教团想在阿瑞斯星系（Ares Galaxy）做什么？"
-            },
-            {
-              "character": "冰霜女巫",
-              "avatar": "npc_ice_witch",
-              "text": "他们妄图染指沉睡在此的‘远古封神’的力量。冰封古王已经被他们施加了梦魇的咒语，快去永冻王座！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "唤醒冰帝",
-          "description": "在【永冻王座】击败极光冰麟·冰帝，解除梦魇！",
-          "type": "boss_battle",
-          "targetId": 74,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "冰封古王",
-              "avatar": "npc_ice_king",
-              "text": "（双眼赤红）滚出我的王座！感受绝对零度的恐惧吧！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "古王！快醒醒，不要被虚空蛊惑！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "冰封古王",
-              "avatar": "npc_ice_king",
-              "text": "梦魇……消散了……虚空教团夺走了一片‘凛冬碎片’，那是阿瑞斯星系的钥匙之一。"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "我一定会阻止他们集齐钥匙的！"
-            }
-          ],
-          "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
-          }
-        }
-      ]
-    },
-    "7": {
-      "planetName": "沙漠星",
-      "steps": [
-        {
-          "step": 0,
-          "name": "流沙的阴谋",
-          "description": "向【流沙绿洲】的沙丘商人打听遗迹的情报。",
-          "type": "npc_talk",
-          "targetId": "npc_desert_merchant",
-          "startDialogues": [
-            {
-              "character": "沙丘商人",
-              "avatar": "npc_desert_merchant",
-              "text": "嘿嘿，想要虚空教团的情报？没问题，但你得先帮我清理掉那些暴走的巨蝎！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "又是暴走……看来他们已经来过了。"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "驱逐沙怪",
-          "description": "击败3只沙漠星精灵。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "怪物清理完毕，快告诉我情报！"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "焦岩的守卫",
-          "description": "前往【焦岩峡谷】寻找沙漠战士。",
-          "type": "npc_talk",
-          "targetId": "npc_sand_warrior",
-          "startDialogues": [
-            {
-              "character": "沙漠战士",
-              "avatar": "npc_sand_warrior",
-              "text": "远古遗迹的大门被炸开了！法老的守卫炎沙暴龙在狂暴中攻击了一切活物！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "肯定是虚空教团干的！我这就去阻止它！"
-            },
-            {
-              "character": "沙漠战士",
-              "avatar": "npc_sand_warrior",
-              "text": "千万小心，它的沙暴能撕碎钢铁！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "法老的愤怒",
-          "description": "在【远古遗迹】击败炎沙暴龙·沙皇，夺回遗迹的控制权。",
-          "type": "boss_battle",
-          "targetId": 79,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "沙漠法老",
-              "avatar": "npc_sand_king",
-              "text": "打扰法老安眠者，将被黄沙吞噬！你们这些黑暗的走狗！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "等等，我不是虚空教团的人！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "沙漠法老",
-              "avatar": "npc_sand_king",
-              "text": "原来如此……他们抢走了‘赤沙之瞳’。那群恶徒去了幻梦星，试图控制织梦者的力量。"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "我立刻追过去！"
-            }
-          ],
-          "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
-          }
-        }
-      ]
-    },
-    "8": {
-      "planetName": "幻梦星",
-      "steps": [
-        {
-          "step": 0,
-          "name": "扭曲的梦境",
-          "description": "与【梦境花园】的幻境向导对话。",
-          "type": "npc_talk",
-          "targetId": "npc_illusion_guide",
-          "startDialogues": [
-            {
-              "character": "幻境向导",
-              "avatar": "npc_illusion_guide",
-              "text": "嘘……不要大声说话。这里的花粉被虚空能量污染了，一旦吸入就会陷入永远的噩梦。"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "难怪周围的精灵看起来都像在梦游一样攻击人。"
-            },
-            {
-              "character": "幻境向导",
-              "avatar": "npc_illusion_guide",
-              "text": "帮我采集一些未被完全污染的花粉样本，也许我能制作出解药。"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "梦游的精灵",
-          "description": "击败3只幻梦星精灵，收集花粉。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "花粉收集完毕，希望能管用。"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "噩梦的源头",
-          "description": "前往【幻影迷林】寻找梦境仙女。",
-          "type": "npc_talk",
-          "targetId": "npc_dream_fairy",
-          "startDialogues": [
-            {
-              "character": "梦境仙女",
-              "avatar": "npc_dream_fairy",
-              "text": "太可怕了……虚空教团唤醒了‘噩梦之主’，它占据了织梦神的身体！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "他们是想把整个阿瑞斯星系拖入噩梦之中吗？"
-            },
-            {
-              "character": "梦境仙女",
-              "avatar": "npc_dream_fairy",
-              "text": "是的，如果不打破梦魇神殿的结界，一切就完了！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "粉碎噩梦",
-          "description": "在【梦魇神殿】击破虹光梦凤·织梦神。",
-          "type": "boss_battle",
-          "targetId": 84,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "噩梦之主",
-              "avatar": "npc_nightmare",
-              "text": "欢迎来到……无尽的虚空之梦！在这里，你将体会到最深沉的绝望！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "就算是在梦里，我也能把你打得落花流水！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "织梦者",
-              "avatar": "npc_dream_weaver",
-              "text": "噩梦……终于退散了。虚空教团不仅抢走了‘梦之羽’，还留下了一个坐标……"
-            },
-            {
-              "character": "织梦者",
-              "avatar": "npc_dream_weaver",
-              "text": "他们准备前往机械星和魔界星，完成最后两把钥匙的收集！"
-            }
-          ],
-          "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
-          }
-        }
-      ]
-    },
-    "9": {
-      "planetName": "机械星",
-      "steps": [
-        {
-          "step": 0,
-          "name": "生锈的齿轮",
-          "description": "在【废弃工厂】询问流浪机械师。",
-          "type": "npc_talk",
-          "targetId": "npc_cyborg_rebel",
-          "startDialogues": [
-            {
-              "character": "流浪机械师",
-              "avatar": "npc_mech_engineer",
-              "text": "滴滴……系统错误……虚空病毒已感染中央处理器……"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "是赛博格病毒！虚空教团竟然连机械精灵都能控制！"
-            },
-            {
-              "character": "流浪机械师",
-              "avatar": "npc_mech_engineer",
-              "text": "请消灭周边被感染的机械卫兵，否则病毒会通过网络传遍全宇宙！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
           },
           "targetCount": 1
         },
         {
           "step": 1,
           "name": "杀毒程序",
-          "description": "击退3只失控的机械星精灵。",
+          "description": "击退3只失控的电系/机械系精灵。",
           "type": "battle",
           "targetId": null,
           "targetCount": 3,
@@ -1054,248 +382,170 @@
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "周围的机器暂时安全了，必须切断网络核心。"
+              "text": "机械精灵的控制程序已经重置，接下来就是去主控室了！"
             }
           ],
           "rewards": {
-            "money": 1000,
-            "exp": 500
+            "money": 1800,
+            "exp": 1000
           }
         },
         {
           "step": 2,
-          "name": "超频危机",
-          "description": "在【合金要塞】寻找抵抗军首领。",
-          "type": "npc_talk",
-          "targetId": "npc_mech_engineer",
+          "name": "拔除黑客",
+          "description": "在【雷雨遗迹】击败海盗黑客控制的电系Boss，夺回控制权！",
+          "type": "boss_battle",
+          "targetId": null,
+          "targetCount": 1,
           "startDialogues": [
             {
-              "character": "抵抗军首领",
-              "avatar": "npc_cyborg_rebel",
-              "text": "你终于来了！虚空教团把病毒直接注入了钢铁战龙的核心！"
+              "character": "海盗黑客",
+              "avatar": "npc_mech_engineer",
+              "text": "哈哈，电之原石的能量全都是我的了！嗯？你是谁？"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "钢铁战龙？那是机械星的守护神啊！"
+              "text": "我是来终止你非法程序的系统管理员！"
+            }
+          ],
+          "endDialogues": [
+            {
+              "character": "工程师·帕克",
+              "avatar": "npc_engineer",
+              "text": "太棒了！备用电源已启动，电之原石没有受损。"
+            }
+          ],
+          "rewards": {
+            "money": 6000,
+            "exp": 4000
+          }
+        }
+      ]
+    },
+    "5": {
+      "planetName": "帕诺星",
+      "steps": [
+        {
+          "step": 0,
+          "name": "光芒不再",
+          "description": "帕诺星的光明圣殿陷入了黑暗，去调查并寻找圣殿骑士伽罗。",
+          "type": "npc_talk",
+          "targetId": "npc_galo",
+          "startDialogues": [
+            {
+              "character": "圣殿骑士·伽罗",
+              "avatar": "npc_guard",
+              "text": "咳咳……小心，黑暗中潜伏着危险……"
             },
             {
-              "character": "抵抗军首领",
-              "avatar": "npc_cyborg_rebel",
-              "text": "如果它进入超频自爆程序，整个机械星都会被炸平！快去中枢神殿阻止它！"
+              "character": "玩家",
+              "avatar": "player",
+              "text": "你受了重伤！海盗来过了吗？"
+            },
+            {
+              "character": "圣殿骑士·伽罗",
+              "avatar": "npc_guard",
+              "text": "他们使用了暗物质屏蔽仪，封印了‘光之原石’。我已无力挥剑，请你带上这把光明之剑，去击碎那个机器吧！"
             }
           ],
           "endDialogues": [],
           "rewards": {
             "money": 1000,
-            "exp": 500
+            "exp": 600
           },
           "targetCount": 1
         },
         {
-          "step": 3,
-          "name": "代码重置",
-          "description": "在【中枢神殿】击破合金战神·钢龙，强制重启其核心！",
-          "type": "boss_battle",
-          "targetId": 89,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "合金战神·钢龙",
-              "avatar": "boss_89",
-              "text": "警告：正在执行虚空指令。歼灭模式已启动。"
-            },
+          "step": 1,
+          "name": "驱逐暗影",
+          "description": "在圣殿外围击退3只被黑暗吸引来的野生精灵。",
+          "type": "battle",
+          "targetId": null,
+          "targetCount": 3,
+          "startDialogues": [],
+          "endDialogues": [
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "强制关机键在哪？只能硬来了！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "合金战神·钢龙",
-              "avatar": "boss_89",
-              "text": "系统重启完成……病毒已清除。谢谢你，赛尔。"
-            },
-            {
-              "character": "合金战神·钢龙",
-              "avatar": "boss_89",
-              "text": "他们夺走了‘机械核心’。加上前三把钥匙，他们只差最后一步了……魔界星！"
+              "text": "野生精灵退散了，那台暗物质屏蔽仪就在前面！"
             }
           ],
           "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
+            "money": 2000,
+            "exp": 1200
           }
-        }
-      ]
-    },
-    "10": {
-      "planetName": "熔核星",
-      "steps": [
+        },
         {
-          "step": 0,
-          "name": "魔界的异动",
-          "description": "在【幽暗冥府】向魔界守门人打探消息。",
-          "type": "npc_talk",
-          "targetId": "npc_fire_spirit",
+          "step": 2,
+          "name": "重现光明",
+          "description": "在【星夜高塔】击碎屏蔽仪，并击退看守的光系Boss！",
+          "type": "boss_battle",
+          "targetId": null,
+          "targetCount": 1,
           "startDialogues": [
             {
-              "character": "魔界守门人",
+              "character": "海盗精英",
               "avatar": "npc_abyss_guard",
-              "text": "生者不该踏入此地……但这股比魔界更邪恶的虚空气息，已经先你一步进去了。"
+              "text": "这可是能制造宇宙黑洞的暗物质屏蔽仪，岂是你这个破铜烂铁能破坏的？"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "他们想要干什么？"
-            },
-            {
-              "character": "魔界守门人",
-              "avatar": "npc_abyss_guard",
-              "text": "复活‘炼狱魔王’！他们想将魔王作为容器，容纳阿瑞斯星系的最终神力！去证明你的实力，我才能放你通行。"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "冥府试炼",
-          "description": "在魔界星击败3只恶魔精灵。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "考验通过了！赶快去炼狱深渊！"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "深渊的祭典",
-          "description": "在【猩红血池】找到暗夜游侠。",
-          "type": "npc_talk",
-          "targetId": "npc_lava_keeper",
-          "startDialogues": [
-            {
-              "character": "暗夜游侠",
-              "avatar": "npc_mutant_hunter",
-              "text": "太晚了，他们已经把四把钥匙插入了祭坛。炼狱魔王已经苏醒了！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "就算苏醒了，我也要把它再打回去！"
-            },
-            {
-              "character": "暗夜游侠",
-              "avatar": "npc_mutant_hunter",
-              "text": "带着我的暗影护符去吧，它能保护你不受虚空烈焰的灼烧。"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "魔王陨落",
-          "description": "在【炼狱深渊】击败深渊恐惧·魔王！",
-          "type": "boss_battle",
-          "targetId": 94,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "深渊恐惧·魔王",
-              "avatar": "boss_94",
-              "text": "哈哈哈！阿瑞斯的远古神力，如今已在我体内沸腾！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "借来的力量，终究不属于你！"
+              "text": "看我的光明之剑！破！"
             }
           ],
           "endDialogues": [
             {
-              "character": "深渊恐惧·魔王",
-              "avatar": "boss_94",
-              "text": "不……这不可能！这股力量……正在撕裂我！"
-            },
-            {
-              "character": "船长罗杰",
-              "avatar": "rogers",
-              "text": "（通讯器）做的好！阿瑞斯星系的危机解除了！虚空教团的计划再次破产。"
-            },
-            {
               "character": "玩家",
               "avatar": "player",
-              "text": "船长，但我有种不好的预感，他们可能还有后手……雅典娜星系！"
+              "text": "屏蔽仪碎了，光之原石再次闪耀了！海盗的阴谋不会得逞的。"
             }
           ],
           "rewards": {
-            "money": 10000,
-            "items": {
-              "capsule_legend": 1
-            }
+            "money": 8000,
+            "exp": 5000
           }
         }
       ]
     },
-    "11": {
+    "6": {
+      "planetName": "暗影星",
       "steps": [
         {
           "step": 0,
-          "name": "星尘的异响",
-          "description": "赛尔号追寻虚空能量的残骸来到了雅典娜星系。前往【星屑回廊】调查异响。",
+          "name": "直捣黄龙",
+          "description": "追踪海盗的信号，来到了暗影星。去【暗影沼泽】与星际侦察兵索伦接头。",
           "type": "npc_talk",
-          "targetId": "npc_stargazer",
+          "targetId": "npc_sauron",
           "startDialogues": [
             {
-              "character": "星尘观测者",
-              "avatar": "npc_stargazer",
-              "text": "不好，雅典娜星系的屏障被打破了！虚空教团在这里释放了真正的虚空行者！"
+              "character": "星际侦察兵·索伦",
+              "avatar": "npc_ranger",
+              "text": "嘘……小声点！你就是那个连破海盗据点的新人吧。"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "真正的虚空？我们之前打败的那些是什么？"
+              "text": "没错，我是来彻底粉碎他们的。总基地就在前面吗？"
             },
             {
-              "character": "星尘观测者",
-              "avatar": "npc_stargazer",
-              "text": "那些只是被污染的幻影，而这次，他们要从陨石群中打通连接虚无的通道！快去收集星尘碎片修补裂缝！"
+              "character": "星际侦察兵·索伦",
+              "avatar": "npc_ranger",
+              "text": "是的，海盗首领集结了大量暗影精灵。这是基地的潜入路线图，你千万要小心！"
             }
           ],
           "endDialogues": [],
           "rewards": {
-            "money": 500,
-            "exp": 200
+            "money": 1500,
+            "exp": 1000
           },
           "targetCount": 1
         },
         {
           "step": 1,
-          "name": "收集星尘",
-          "description": "在【星屑回廊】击败3只星尘浮游，收集星尘碎片。",
+          "name": "突破防线",
+          "description": "在暗影星击败3只海盗守卫（暗影精灵）。",
           "type": "battle",
           "targetId": null,
           "targetCount": 3,
@@ -1304,548 +554,48 @@
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "碎片收集完毕！但裂缝好像还在扩大！"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "虚空行者",
-          "description": "前往【陨石荒原】，找到虚空裂缝！",
-          "type": "npc_talk",
-          "targetId": "npc_void_walker",
-          "startDialogues": [
-            {
-              "character": "虚空斥候",
-              "avatar": "npc_void_walker",
-              "text": "愚蠢的赛尔，虚无的黑洞已经成型。你们的光明，终将被黑暗吞没！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "我绝不会让你们得逞！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "黑洞崩塌",
-          "description": "在【虚空裂口】击败噬星魔·虚空行者，阻止黑洞成型！",
-          "type": "boss_battle",
-          "targetId": 103,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "噬星魔·虚空行者",
-              "avatar": "boss_99",
-              "text": "吾乃黑洞的意志……感受重力的撕裂吧！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "噬星魔·虚空行者",
-              "avatar": "boss_99",
-              "text": "我的身体……居然在崩坏……这不可能……"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "裂缝关闭了。但是虚空能量好像流向了旁边的棱镜星球！"
+              "text": "守卫都被解决了，前面就是暗黑祭坛了！"
             }
           ],
           "rewards": {
             "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
-          }
-        }
-      ]
-    },
-    "12": {
-      "steps": [
-        {
-          "step": 0,
-          "name": "折射的黑暗",
-          "description": "前往【晶辉大殿】询问光之贤者。",
-          "type": "npc_talk",
-          "targetId": "npc_crystal_miner",
-          "startDialogues": [
-            {
-              "character": "光之贤者",
-              "avatar": "npc_light_weaver",
-              "text": "这里是纯粹的光之世界，但虚空能量侵入后，所有的棱镜都在折射出狂暴的光芒。"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "难道光也会被污染吗？"
-            },
-            {
-              "character": "光之贤者",
-              "avatar": "npc_light_weaver",
-              "text": "光若过于炽烈，便会化为审判的烈焰。去清理一下周围暴走的晶棱角，让光线柔和下来！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "柔和之光",
-          "description": "击败3只晶棱角，平息暴走的光芒。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "这里的光线没那么刺眼了。我们继续前进！"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
+            "exp": 2000
           }
         },
         {
           "step": 2,
-          "name": "大天使的陨落",
-          "description": "前往【耀光矩阵】寻找大天使的下落。",
-          "type": "npc_talk",
-          "targetId": "npc_light_weaver",
-          "startDialogues": [
-            {
-              "character": "天使近卫",
-              "avatar": "npc_archangel_projection",
-              "text": "糟了！光辉大天使被虚空能量直接命中，现在他认为所有的外来者都是‘杂质’，正在执行无差别的审判！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "看来只能用武力让他清醒一下了！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "光之审判",
-          "description": "在【至高圣坛】击破神圣裁决·大天使！",
+          "name": "最终决战",
+          "description": "在【暗黑祭坛】与海盗首领的暗影星Boss进行大决战！",
           "type": "boss_battle",
-          "targetId": 106,
+          "targetId": null,
           "targetCount": 1,
           "startDialogues": [
             {
-              "character": "神圣裁决·大天使",
-              "avatar": "boss_104",
-              "text": "杂质！污秽！接受这净世的审判吧！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "你的光已经偏执了，醒醒吧！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "神圣裁决·大天使",
-              "avatar": "boss_104",
-              "text": "呼……多谢你，赛尔。偏执的光比黑暗更可怕。"
-            },
-            {
-              "character": "神圣裁决·大天使",
-              "avatar": "boss_104",
-              "text": "但虚空教团趁乱偷走了‘纯白之钥’，他们一定是去腐坏沼泽找‘疫病之源’了！"
-            }
-          ],
-          "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
-          }
-        }
-      ]
-    },
-    "13": {
-      "steps": [
-        {
-          "step": 0,
-          "name": "致命毒瘴",
-          "description": "在【毒雾边境】询问防化兵。",
-          "type": "npc_talk",
-          "targetId": "npc_swamp_hermit",
-          "startDialogues": [
-            {
-              "character": "防化兵",
-              "avatar": "npc_plague_doctor",
-              "text": "咳咳……你居然没戴防毒面具！这里的毒瘴浓度已经爆表了！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "我在寻找虚空教团的踪迹！"
-            },
-            {
-              "character": "防化兵",
-              "avatar": "npc_plague_doctor",
-              "text": "他们刚往腐坏沼泽深处去了！顺便帮我清理几只挡路的污泥怪吧！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "清理道路",
-          "description": "在腐坏沼泽击退3只污泥怪。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "好了，道路通畅了。沼泽中心有什么东西在蠕动！"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "瘟疫之主",
-          "description": "在【剧毒泥潭】追踪虚空教团。",
-          "type": "npc_talk",
-          "targetId": "npc_mutant_hunter",
-          "startDialogues": [
-            {
-              "character": "虚空法师",
-              "avatar": "npc_void_walker",
-              "text": "呵呵，太迟了。古老的‘疫病之源’已经吸收了纯白之钥，变成了终极的瘟疫炸弹！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "一旦炸弹爆炸，整个雅典娜星系都会变成毒沼的！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "毒源净化",
-          "description": "在【万毒之渊】击败万毒之主·瘟疫，拆除瘟疫炸弹！",
-          "type": "boss_battle",
-          "targetId": 109,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "万毒之主·瘟疫",
-              "avatar": "boss_109",
-              "text": "咕噜咕噜……拥抱这甜美的瘟疫吧……"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "万毒之主·瘟疫",
-              "avatar": "boss_109",
-              "text": "咳咳……毒液……消散了……"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "成功拆除！等等，为什么远处的幻音星传来了悲鸣？"
-            }
-          ],
-          "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
-          }
-        }
-      ]
-    },
-    "14": {
-      "steps": [
-        {
-          "step": 0,
-          "name": "悲伤的安魂曲",
-          "description": "前往【回音山谷】，向音符精灵了解情况。",
-          "type": "npc_talk",
-          "targetId": "npc_silent_monk",
-          "startDialogues": [
-            {
-              "character": "音符精灵",
-              "avatar": "npc_bard",
-              "text": "（哭泣）嘘……你听，风中的安魂曲。太悲伤了，大家都在哭泣。"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "这歌声确实让人感到无比绝望。是谁在唱歌？"
-            },
-            {
-              "character": "音符精灵",
-              "avatar": "npc_bard",
-              "text": "是‘夜莺’……虚空教团夺走了她的希望之歌，换成了绝望和声！请帮我们平复一下情绪吧。"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "安抚音符",
-          "description": "与3只音符精灵交手，平复它们悲伤的情绪。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "大家都冷静下来了。我们去找夜莺吧！"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "绝望之歌",
-          "description": "在【寂静舞台】找到夜莺的指挥者。",
-          "type": "npc_talk",
-          "targetId": "npc_bard",
-          "startDialogues": [
-            {
-              "character": "虚空指挥家",
-              "avatar": "npc_maestro",
-              "text": "多美的旋律啊，这就是宇宙临终前的挽歌！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "快停下你的指挥！夜莺在痛苦地挣扎！"
-            },
-            {
-              "character": "虚空指挥家",
-              "avatar": "npc_maestro",
-              "text": "她已经完全沉浸在绝望中了，没有人能唤醒她！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "唤醒希望",
-          "description": "在【绝望音乐厅】击败绝望歌姬·夜莺，用战斗唤醒她！",
-          "type": "boss_battle",
-          "targetId": 112,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "绝望歌姬·夜莺",
-              "avatar": "boss_114",
-              "text": "在这个没有回音的宇宙里……我的歌声……你听得到吗？"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "我听到了！这不是你真正的声音！"
-            }
-          ],
-          "endDialogues": [
-            {
-              "character": "绝望歌姬·夜莺",
-              "avatar": "boss_114",
-              "text": "谢谢你……我终于听到了充满希望的和弦……"
-            },
-            {
-              "character": "绝望歌姬·夜莺",
-              "avatar": "boss_114",
-              "text": "虚空教团的首领收集了所有的绝望，前往了时间的尽头——时空裂隙！"
-            }
-          ],
-          "rewards": {
-            "money": 3000,
-            "items": {
-              "capsule_master": 1
-            }
-          }
-        }
-      ]
-    },
-    "15": {
-      "steps": [
-        {
-          "step": 0,
-          "name": "停滞的沙漏",
-          "description": "前往【时之沙暴】，找到时间守护者。",
-          "type": "npc_talk",
-          "targetId": "npc_time_traveler",
-          "startDialogues": [
-            {
-              "character": "时间守护者",
-              "avatar": "npc_keeper_of_time",
-              "text": "指针不动了！时间的齿轮卡壳了！虚空教团想把宇宙的时间定格在毁灭的那一刻！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "我们该怎么做？"
-            },
-            {
-              "character": "时间守护者",
-              "avatar": "npc_keeper_of_time",
-              "text": "快帮我制止那些到处乱窜的发条鼠，它们偷走了重置时间的齿轮！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 500,
-            "exp": 200
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 1,
-          "name": "找回齿轮",
-          "description": "击败3只发条鼠，收集散落的齿轮。",
-          "type": "battle",
-          "targetId": null,
-          "targetCount": 3,
-          "startDialogues": [],
-          "endDialogues": [
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "齿轮找齐了！快去修复时间引擎！"
-            }
-          ],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          }
-        },
-        {
-          "step": 2,
-          "name": "最后的阻碍",
-          "description": "在【无限回廊】遇到虚空教团最终首领！",
-          "type": "npc_talk",
-          "targetId": "npc_clock_maker",
-          "startDialogues": [
-            {
-              "character": "虚空教团首领",
+              "character": "海盗首领",
               "avatar": "npc_abyss_lord",
-              "text": "真是顽强的生命啊……从第一星系追到了这里。"
+              "text": "哼，没想到你居然能追到这里。但一切都太迟了，暗影星将吞噬整个星系！"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "你们的阴谋到此为止了！"
-            },
-            {
-              "character": "虚空教团首领",
-              "avatar": "npc_abyss_lord",
-              "text": "可惜，‘时光领主’已经开启了无限的时间循环，他想把这一刻永远定格。你们赢不了的！"
-            }
-          ],
-          "endDialogues": [],
-          "rewards": {
-            "money": 1000,
-            "exp": 500
-          },
-          "targetCount": 1
-        },
-        {
-          "step": 3,
-          "name": "打破循环",
-          "description": "在【时间尽头】击败永恒钟摆·时光领主，让时间重新转动！",
-          "type": "boss_battle",
-          "targetId": 115,
-          "targetCount": 1,
-          "startDialogues": [
-            {
-              "character": "永恒钟摆·时光领主",
-              "avatar": "boss_119",
-              "text": "你们的未来充满了毁灭，不如在无限的停滞中享受永恒吧！"
-            },
-            {
-              "character": "玩家",
-              "avatar": "player",
-              "text": "没有未来的永恒，只是一座坟墓！接招吧！"
+              "text": "只要还有一线希望，我就不会让你得逞！决一死战吧！"
             }
           ],
           "endDialogues": [
             {
-              "character": "永恒钟摆·时光领主",
-              "avatar": "boss_119",
-              "text": "时间的齿轮……终于又开始转动了。未来……真的值得期待吗……"
-            },
-            {
-              "character": "船长罗杰",
-              "avatar": "rogers",
-              "text": "（通讯器）赛尔！全宇宙的监测数据恢复正常了！虚空教团的首脑也被我们一网打尽！"
+              "character": "海盗首领",
+              "avatar": "npc_abyss_lord",
+              "text": "不……这不可能！我的暗影之力怎么会输给这种低级机器人……"
             },
             {
               "character": "玩家",
               "avatar": "player",
-              "text": "太棒了船长！我们彻底粉碎了虚空的阴谋！宇宙迎来了新的明天！"
+              "text": "这不仅仅是我的力量，这是整个星系精灵们的力量！宇宙的和平，由我们来守护！"
             }
           ],
           "rewards": {
             "money": 20000,
-            "items": {
-              "capsule_legend": 3
-            }
+            "exp": 10000
           }
         }
       ]

@@ -64,12 +64,21 @@ function createQuestRouter(db) {
       }
 
       // If this is a dialogue or npc_talk step, advancing it means we completed the dialogue.
-      // We should check the target conditions. If it's pure dialogue, we can advance.
       if (currentStepDef.type === 'dialogue' || currentStepDef.type === 'npc_talk') {
-        // Note: For now, we assume frontend calls advance when a dialogue finishes,
-        // and if it's pure dialogue, we increment the step.
-        // Actually, the battle script handles battle types, so here we can just 
-        // increment step if type is dialogue.
+        // Grant rewards for this step
+        if (currentStepDef.rewards) {
+          if (currentStepDef.rewards.money) {
+            db.prepare('UPDATE players SET money = money + ? WHERE id = ?').run(currentStepDef.rewards.money, playerId);
+          }
+          if (currentStepDef.rewards.exp) {
+            // Give exp to lead pet
+            const leadPet = db.prepare('SELECT id FROM player_pets WHERE player_id = ? AND in_team = 1 ORDER BY team_order ASC LIMIT 1').get(playerId);
+            if (leadPet) {
+              db.prepare('UPDATE player_pets SET exp = exp + ? WHERE id = ?').run(currentStepDef.rewards.exp, leadPet.id);
+            }
+          }
+        }
+
         const nextStep = quest.quest_step + 1;
         const nextStepDef = planetData.steps.find(s => s.step === nextStep);
         
@@ -80,7 +89,9 @@ function createQuestRouter(db) {
         }
       }
 
-      res.json({ success: true, quest });
+      // Return fresh quest data
+      const updatedQuest = db.prepare('SELECT * FROM player_story_quests WHERE player_id = ? AND planet_id = ?').get(playerId, planetId);
+      res.json({ success: true, quest: updatedQuest, rewards: currentStepDef.rewards || null });
 
     } catch (err) {
       console.error('Advance story quest error:', err);

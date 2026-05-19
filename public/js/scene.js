@@ -26,6 +26,7 @@ document.getElementById('scene-back').addEventListener('click', () => {
   stopSceneRefresh();
   if (playerMoveAnim) cancelAnimationFrame(playerMoveAnim);
   playerMoving = false;
+  if (window.clearDialogue) window.clearDialogue();
   if (window.ws) window.ws.send({ type: 'leave_scene' });
   window._sceneReturn = null;
   document.getElementById('btn-return-scene').style.display = 'none';
@@ -519,17 +520,25 @@ async function interactWithNpc(npc) {
            q.push({
              name: d.character,
              text: d.text,
-             spriteUrl: spriteUrl
+             spriteUrl: spriteUrl,
+             action: d.action
            });
          });
          let idx = 0;
          const playNext = () => {
            if (idx < q.length) {
              const d = q[idx++];
-             showDialogue(d.name, d.text, d.spriteUrl, playNext);
+             showDialogue(d.name, d.text, d.spriteUrl, playNext, d.action);
            } else {
-             API.advanceStoryQuest(currentMapId).then(() => {
-               toast('剧情已推进！');
+             API.advanceStoryQuest(currentMapId).then((advRes) => {
+               let rewardMsg = '剧情已推进！';
+               if (advRes && advRes.rewards) {
+                 const parts = [];
+                 if (advRes.rewards.money) parts.push('💰 ' + advRes.rewards.money);
+                 if (advRes.rewards.exp) parts.push('✨ 经验 ' + advRes.rewards.exp);
+                 if (parts.length > 0) rewardMsg += ' 获得: ' + parts.join(', ');
+               }
+               toast(rewardMsg);
                if (window.loadStoryQuests) window.loadStoryQuests();
                
                const onComplete = () => {
@@ -546,13 +555,13 @@ async function interactWithNpc(npc) {
                    else if (d.avatar && d.avatar.startsWith('npc_')) spriteUrl = `/img/npcs/${d.avatar}.png`;
                    else if (d.avatar && d.avatar.startsWith('boss_')) spriteUrl = `/img/pets/${d.avatar.split('_')[1]}.png`;
                    else if (d.avatar === 'rogers') spriteUrl = '/img/npcs/npc_engineer.png'; // Fallback
-                   eq.push({ name: d.character, text: d.text, spriteUrl: spriteUrl });
+                   eq.push({ name: d.character, text: d.text, spriteUrl: spriteUrl, action: d.action });
                  });
                  let eidx = 0;
                  const playEndNext = () => {
                    if (eidx < eq.length) {
                      const d = eq[eidx++];
-                     showDialogue(d.name, d.text, d.spriteUrl, playEndNext);
+                     showDialogue(d.name, d.text, d.spriteUrl, playEndNext, d.action);
                    } else {
                      onComplete();
                    }
@@ -567,8 +576,15 @@ async function interactWithNpc(npc) {
          if (q.length > 0) {
            playNext();
          } else {
-           API.advanceStoryQuest(currentMapId).then(() => {
-               toast('剧情已推进！');
+           API.advanceStoryQuest(currentMapId).then((advRes) => {
+               let rewardMsg = '剧情已推进！';
+               if (advRes && advRes.rewards) {
+                 const parts = [];
+                 if (advRes.rewards.money) parts.push('💰 ' + advRes.rewards.money);
+                 if (advRes.rewards.exp) parts.push('✨ 经验 ' + advRes.rewards.exp);
+                 if (parts.length > 0) rewardMsg += ' 获得: ' + parts.join(', ');
+               }
+               toast(rewardMsg);
                if (window.loadStoryQuests) window.loadStoryQuests();
                if (window.checkAndPlayPlanetDialogue) {
                  window.checkAndPlayPlanetDialogue(currentMapId, stepDef.step + 1);

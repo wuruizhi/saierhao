@@ -1930,3 +1930,123 @@ input:checked + .toggle-slider:before {
   vertical-align: middle;
   margin-right: 6px;
 }
+
+/* === Cinematic Storyline Effects === */
+
+/* Screen Shake Effect */
+@keyframes screen-shake {
+  0% { transform: translate(1px, 1px) rotate(0deg); }
+  10% { transform: translate(-1px, -2px) rotate(-1deg); }
+  20% { transform: translate(-3px, 0px) rotate(1deg); }
+  30% { transform: translate(3px, 2px) rotate(0deg); }
+  40% { transform: translate(1px, -1px) rotate(1deg); }
+  50% { transform: translate(-1px, 2px) rotate(-1deg); }
+  60% { transform: translate(-3px, 1px) rotate(0deg); }
+  70% { transform: translate(3px, 1px) rotate(-1deg); }
+  80% { transform: translate(-1px, -1px) rotate(1deg); }
+  90% { transform: translate(1px, 2px) rotate(0deg); }
+  100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+.shake-effect {
+  animation: screen-shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Lightning Flash Effect */
+@keyframes screen-flash {
+  0% { background-color: rgba(255,255,255,0); }
+  10% { background-color: rgba(255,255,255,1); }
+  20% { background-color: rgba(255,255,255,0); }
+  30% { background-color: rgba(255,255,255,0.8); }
+  100% { background-color: rgba(255,255,255,0); }
+}
+
+.flash-effect {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+  animation: screen-flash 0.8s ease-out forwards;
+}
+
+/* Dynamic Spawn Effect */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px) translateX(-50%); }
+  to { opacity: 1; transform: translateY(0) translateX(-50%); }
+}
+
+.dynamic-spawn {
+  position: absolute;
+  left: 50%;
+  bottom: 20%;
+  transform: translateX(-50%);
+  max-width: 300px;
+  max-height: 300px;
+  object-fit: contain;
+  z-index: 500; /* above background, below UI */
+  animation: fade-in-up 1.5s ease-out forwards;
+  filter: drop-shadow(0 0 20px rgba(0,255,255,0.5));
+}
+
+/* === Cinematic Storyline Effects === */
+
+/* Screen Shake Effect */
+@keyframes screen-shake {
+  0% { transform: translate(1px, 1px) rotate(0deg); }
+  10% { transform: translate(-1px, -2px) rotate(-1deg); }
+  20% { transform: translate(-3px, 0px) rotate(1deg); }
+  30% { transform: translate(3px, 2px) rotate(0deg); }
+  40% { transform: translate(1px, -1px) rotate(1deg); }
+  50% { transform: translate(-1px, 2px) rotate(-1deg); }
+  60% { transform: translate(-3px, 1px) rotate(0deg); }
+  70% { transform: translate(3px, 1px) rotate(-1deg); }
+  80% { transform: translate(-1px, -1px) rotate(1deg); }
+  90% { transform: translate(1px, 2px) rotate(0deg); }
+  100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+.shake-effect {
+  animation: screen-shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Lightning Flash Effect */
+@keyframes screen-flash {
+  0% { background-color: rgba(255,255,255,0); }
+  10% { background-color: rgba(255,255,255,1); }
+  20% { background-color: rgba(255,255,255,0); }
+  30% { background-color: rgba(255,255,255,0.8); }
+  100% { background-color: rgba(255,255,255,0); }
+}
+
+.flash-effect {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+  animation: screen-flash 0.8s ease-out forwards;
+}
+
+/* Dynamic Spawn Effect */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px) translateX(-50%); }
+  to { opacity: 1; transform: translateY(0) translateX(-50%); }
+}
+
+.dynamic-spawn {
+  position: absolute;
+  left: 50%;
+  bottom: 20%;
+  transform: translateX(-50%);
+  max-width: 300px;
+  max-height: 300px;
+  object-fit: contain;
+  z-index: 500; /* above background, below UI */
+  animation: fade-in-up 1.5s ease-out forwards;
+  filter: drop-shadow(0 0 20px rgba(0,255,255,0.5));
+}

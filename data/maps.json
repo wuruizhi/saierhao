@@ -64,6 +64,15 @@
                   "y": 55,
                   "sprite": "/img/npcs/npc_elder_fire.png",
                   "defaultText": "火山深处的封印似乎松动了……"
+                },
+                {
+                  "id": "npc_baru",
+                  "name": "矿工队长·巴鲁",
+                  "x": 20,
+                  "y": 55,
+                  "sprite": "/img/npcs/npc_miner.png",
+                  "defaultText": "咳咳……海盗抢走了火之原石！",
+                  "type": "story"
                 }
               ]
             },
@@ -242,6 +251,15 @@
                   "y": 40,
                   "sprite": "/img/npcs/npc_sailor.png",
                   "defaultText": "最近海里的水质越来越差了，鱼儿们都在发狂。"
+                },
+                {
+                  "id": "npc_rambo",
+                  "name": "海洋学者·蓝波",
+                  "x": 15,
+                  "y": 60,
+                  "sprite": "/img/npcs/npc_elder_fire.png",
+                  "defaultText": "海水被毒化了，水系精灵都变异了！",
+                  "type": "story"
                 }
               ]
             },
@@ -420,6 +438,15 @@
                   "y": 65,
                   "sprite": "/img/npcs/npc_ranger.png",
                   "defaultText": "森林里的植物正在枯萎，这绝对不是自然现象。"
+                },
+                {
+                  "id": "npc_lia",
+                  "name": "守林人·莉娅",
+                  "x": 25,
+                  "y": 50,
+                  "sprite": "/img/npcs/npc_fairy.png",
+                  "defaultText": "快去阻止伐木机，神树要撑不住了！",
+                  "type": "story"
                 }
               ]
             },
@@ -598,6 +625,15 @@
                   "y": 70,
                   "sprite": "/img/npcs/npc_engineer.png",
                   "defaultText": "磁场完全紊乱了，我的仪器都失效了！"
+                },
+                {
+                  "id": "npc_park",
+                  "name": "工程师·帕克",
+                  "x": 30,
+                  "y": 65,
+                  "sprite": "/img/npcs/npc_engineer.png",
+                  "defaultText": "带上这把密匙，重启发电机！",
+                  "type": "story"
                 }
               ]
             },
@@ -776,6 +812,15 @@
                   "y": 50,
                   "sprite": "/img/npcs/npc_priest.png",
                   "defaultText": "黑暗正在侵蚀这片晨曦，我们必须守住最后的碎片。"
+                },
+                {
+                  "id": "npc_galo",
+                  "name": "圣殿骑士·伽罗",
+                  "x": 20,
+                  "y": 70,
+                  "sprite": "/img/npcs/npc_guard.png",
+                  "defaultText": "接下这把光明之剑，去击碎暗物质屏蔽仪！",
+                  "type": "story"
                 }
               ]
             },
