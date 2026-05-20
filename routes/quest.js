@@ -129,6 +129,28 @@ function createQuestRouter(db) {
     }
   });
 
+  // Abandon story quest progress on a planet
+  router.post('/story/abandon', authMiddleware, (req, res) => {
+    try {
+      const playerId = getPlayerId(req.userId);
+      if (!playerId) return res.status(404).json({ error: 'Player not found' });
+
+      const { planetId } = req.body;
+      if (!planetId) {
+        return res.status(400).json({ error: 'Planet ID required' });
+      }
+
+      // Delete the quest progress from the database
+      const stmt = db.prepare('DELETE FROM player_story_quests WHERE player_id = ? AND planet_id = ?');
+      stmt.run(playerId, planetId);
+
+      res.json({ success: true, message: 'Quest abandoned successfully.' });
+    } catch (err) {
+      console.error('Abandon story quest error:', err);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   return router;
 }
 

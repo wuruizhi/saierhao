@@ -70,6 +70,7 @@ const API = {
   // Story Quests
   getStoryQuests() { return this.request('GET', '/quests/story'); },
   advanceStoryQuest(planetId) { return this.request('POST', '/quests/story/advance', { planetId }); },
+  abandonStoryQuest(planetId) { return this.request('POST', '/quests/story/abandon', { planetId }); },
   // Gacha
   getGachaPools() { return this.request('GET', '/player/gacha-pools'); },
   pullGacha(poolKey) { return this.request('POST', '/player/gacha', { poolKey }); },

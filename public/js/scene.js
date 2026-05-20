@@ -72,6 +72,31 @@ async function enterScene3D(mapId, sceneIndex) {
     if (window.ws) {
       window.ws.send({ type: 'join_scene', mapId, sceneIndex, x: playerPos.x, y: playerPos.y });
     }
+
+    // Auto navigation to quest target
+    if (window._questNavigationTarget) {
+      const target = window._questNavigationTarget;
+      window._questNavigationTarget = null; // Clear immediately to prevent repeat
+      setTimeout(() => {
+        if (target.type === 'npc' && target.id) {
+          const npcEl = vp.querySelector(`.scene-npc-container[data-npc-id="${target.id}"]`);
+          if (npcEl) {
+            console.log('[Quest Navigation] Walking to NPC:', target.id);
+            npcEl.click();
+          } else {
+            console.warn('[Quest Navigation] Target NPC not found in scene:', target.id);
+          }
+        } else if (target.type === 'boss') {
+          const bossEl = vp.querySelector('.scene-boss');
+          if (bossEl) {
+            console.log('[Quest Navigation] Walking to Boss');
+            bossEl.click();
+          } else {
+            console.warn('[Quest Navigation] Target Boss not found in scene');
+          }
+        }
+      }, 500);
+    }
   } catch(e) { toast(e.message,'error'); }
 }
 let _wanderInterval = null;
@@ -195,6 +220,7 @@ function renderSceneNpcs(vp, npcs) {
     el.className = 'scene-npc-container scene-pet-3d'; 
     el.style.left = npc.x + '%';
     el.style.top = npc.y + '%';
+    el.dataset.npcId = npc.id;
     
     const pet3d = document.createElement('div');
     pet3d.className = 'pet-3d-container';

@@ -207,6 +207,8 @@ async function loadHub(data){
     document.getElementById('my-elo-rating').textContent = `积分: ${data.player.elo_rating || 1000}`;
   }
   loadPlanets();
+  loadDailyQuests();
+  loadStoryQuests();
   
   // Preload shop data for wardrobe rendering in scenes
   if (!shopDataCache) {
@@ -2243,14 +2245,12 @@ async function loadStoryQuests() {
     const list = document.getElementById('story-quest-list');
     if (!list) return;
     list.innerHTML = '';
-    let hasActiveStory = false;
-    let activeQuestTitle = '';
-    let activeQuestDesc = '';
-    let activeQuestProgress = '';
+    
+    window._trackerData = window._trackerData || { stories: [], dailies: [] };
+    window._trackerData.stories = [];
 
     if (!res.quests || res.quests.length === 0) {
       list.innerHTML = '<p style="color:var(--text-dim);padding:20px;text-align:center;">暂无主线剧情，去各大星球探索吧！</p>';
-      
       const tracker = document.getElementById('quest-tracker-container');
       if (tracker) tracker.style.display = 'none';
       return;
@@ -2261,18 +2261,24 @@ async function loadStoryQuests() {
       if (!pData) return;
       
       const stepDef = pData.steps.find(s => s.step === q.quest_step);
-      
       const card = document.createElement('div');
       card.className = 'story-quest-card';
       let statusHtml = '';
       
+      let targetType = '';
+      let targetId = '';
+      if (stepDef) {
+        if (stepDef.type === 'npc_talk' || stepDef.type === 'dialogue') {
+          targetType = 'npc';
+          targetId = stepDef.targetId || '';
+        } else if (stepDef.type === 'boss_battle') {
+          targetType = 'boss';
+        }
+      }
+
       if (q.status === 'completed') {
         statusHtml = '<span style="color:var(--hp-green)">✅ 已通关</span>';
       } else {
-        hasActiveStory = true;
-        activeQuestTitle = `${pData.planetName} - 剧情任务`;
-        activeQuestDesc = stepDef ? stepDef.description : '正在探索...';
-        
         // Show meaningful progress text based on step type
         let progressText = '';
         if (stepDef) {
@@ -2286,8 +2292,25 @@ async function loadStoryQuests() {
             progressText = `进度: ${q.progress}/${stepDef.targetCount}`;
           }
         }
-        activeQuestProgress = progressText;
-        statusHtml = `<span style="color:var(--neon-cyan)">${progressText}</span>`;
+        statusHtml = `
+          <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+            <span style="color:var(--neon-cyan)">${progressText}</span>
+            <button class="btn btn-sm btn-outline-danger quest-abandon-btn" data-pid="${q.planet_id}" style="padding: 2px 6px; font-size: 11px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; border-radius: 4px; cursor: pointer;">放弃任务</button>
+          </div>
+        `;
+
+        window._trackerData.stories.push({
+          id: q.id,
+          planet_id: q.planet_id,
+          quest_step: q.quest_step,
+          title: `${pData.planetName} - 剧情任务`,
+          desc: stepDef ? stepDef.description : '正在探索...',
+          progress: progressText,
+          planetId: q.planet_id,
+          sceneIndex: q.targetSceneIndex || 0,
+          targetType: targetType,
+          targetId: targetId
+        });
       }
 
       card.innerHTML = `
@@ -2302,28 +2325,43 @@ async function loadStoryQuests() {
 
       if (q.status !== 'completed') {
         card.style.cursor = 'pointer';
-        card.addEventListener('click', () => {
+        card.addEventListener('click', (e) => {
+          if (e.target.classList.contains('quest-abandon-btn')) return;
           document.getElementById('section-quests').classList.remove('active');
-          enterScene(q.planet_id, q.targetSceneIndex || 0);
+          window.navigateQuest(q.planet_id, q.targetSceneIndex || 0, targetType, targetId);
+        });
+
+        card.querySelector('.quest-abandon-btn')?.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (confirm('确定要放弃该主线任务吗？放弃后进度将重置，您需要重新进入本星球接受任务。')) {
+            try {
+              await API.abandonStoryQuest(q.planet_id);
+              toast('任务已放弃');
+              loadStoryQuests();
+            } catch (err) {
+              toast(err.message, 'error');
+            }
+          }
         });
       }
 
       list.appendChild(card);
     });
 
-    window._trackerData = window._trackerData || { story: null, dailies: [] };
-    if (hasActiveStory) {
-      // Find the active quest's planet ID to use for navigation
-      const activeQuest = res.quests.find(q => q.status !== 'completed');
-      const activePlanetId = activeQuest ? activeQuest.planet_id : null;
-      const activeSceneIndex = activeQuest ? (activeQuest.targetSceneIndex || 0) : 0;
-      window._trackerData.story = { title: activeQuestTitle, desc: activeQuestDesc, progress: activeQuestProgress, planetId: activePlanetId, sceneIndex: activeSceneIndex };
-    } else {
-      window._trackerData.story = null;
-    }
     if (window.renderQuestTracker) window.renderQuestTracker();
   } catch(e) { console.error('Failed to load story quests:', e); }
 }
+
+window.navigateQuest = function(planetId, sceneIndex, targetType, targetId) {
+  console.log('[navigateQuest] navigating to planet:', planetId, 'scene:', sceneIndex, 'target:', targetType, targetId);
+  showSection('planets');
+  if (targetType) {
+    window._questNavigationTarget = { type: targetType, id: targetId };
+  } else {
+    window._questNavigationTarget = null;
+  }
+  enterScene(planetId, sceneIndex);
+};
 
 window.renderQuestTracker = function() {
   const container = document.getElementById('quest-tracker-container');
@@ -2332,16 +2370,21 @@ window.renderQuestTracker = function() {
   if (!container || !listEl) return;
   
   let html = '';
-  const data = window._trackerData || { story: null, dailies: [] };
+  const data = window._trackerData || { stories: [], dailies: [] };
   
-  if ((filter === 'all' || filter === 'story') && data.story) {
-    html += `
-      <div class="quest-tracker-item" ${data.story.planetId ? `style="cursor:pointer" onclick="enterScene('${data.story.planetId}', ${data.story.sceneIndex})"` : ''}>
-        <div style="font-weight:bold;color:var(--neon-blue);font-size:13px;margin-bottom:2px;">[主线] ${data.story.title}</div>
-        <div style="color:var(--text-secondary);font-size:12px;">${data.story.desc}</div>
-        <div style="color:var(--neon-cyan);font-size:12px;margin-top:2px;">${data.story.progress}</div>
-      </div>
-    `;
+  if ((filter === 'all' || filter === 'story') && data.stories && data.stories.length > 0) {
+    data.stories.forEach(story => {
+      html += `
+        <div class="quest-tracker-item" style="position:relative; padding-right:32px;">
+          <div style="cursor:pointer;" onclick="window.navigateQuest('${story.planetId}', ${story.sceneIndex}, '${story.targetType}', '${story.targetId}')">
+            <div style="font-weight:bold;color:var(--neon-blue);font-size:13px;margin-bottom:2px;">[主线] ${story.title}</div>
+            <div style="color:var(--text-secondary);font-size:12px;word-break:break-all;">${story.desc}</div>
+            <div style="color:var(--neon-cyan);font-size:12px;margin-top:2px;">${story.progress}</div>
+          </div>
+          <button class="quest-tracker-abandon-btn" data-pid="${story.planetId}" title="放弃任务" style="position:absolute; right:8px; top:8px; background:transparent; border:none; color:var(--text-dim); cursor:pointer; font-size:12px; padding:2px;">❌</button>
+        </div>
+      `;
+    });
   }
   
   if ((filter === 'all' || filter === 'daily') && data.dailies && data.dailies.length > 0) {
@@ -2360,6 +2403,23 @@ window.renderQuestTracker = function() {
   if (html) {
     container.style.display = 'block';
     listEl.innerHTML = html;
+    
+    // Bind abandon button listeners
+    listEl.querySelectorAll('.quest-tracker-abandon-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const pid = btn.dataset.pid;
+        if (confirm('确定要放弃该主线任务吗？放弃后进度将重置，您需要重新进入本星球接受任务。')) {
+          try {
+            await API.abandonStoryQuest(pid);
+            toast('任务已放弃');
+            loadStoryQuests();
+          } catch (err) {
+            toast(err.message, 'error');
+          }
+        }
+      });
+    });
   } else {
     container.style.display = 'none';
   }
