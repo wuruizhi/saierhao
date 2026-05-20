@@ -7,6 +7,7 @@
   --neon-cyan: #00f5d4;
   --neon-blue: #3b82f6;
   --neon-purple: #a855f7;
+  --neon-pink: #ff2a85;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-dim: #64748b;
@@ -1938,13 +1939,38 @@ input:checked + .toggle-slider:before {
   height: 20px;
   margin-right: 6px;
   vertical-align: middle;
-  filter: drop-shadow(0 0 4px var(--neon-cyan));
-  color: var(--neon-cyan);
+  filter: invert(72%) sepia(87%) saturate(1518%) hue-rotate(119deg) brightness(1.1) contrast(1.05) drop-shadow(0 0 4px var(--neon-cyan));
+  opacity: 0.75;
+  transition: all 0.3s ease;
+}
+.hub-nav-btn:hover .nav-svg-icon {
+  opacity: 1;
+  filter: invert(72%) sepia(87%) saturate(1518%) hue-rotate(119deg) brightness(1.3) contrast(1.05) drop-shadow(0 0 8px var(--neon-cyan));
 }
 .hub-nav-btn.active .nav-svg-icon {
-  filter: drop-shadow(0 0 8px var(--neon-pink));
-  color: var(--neon-pink);
+  filter: invert(35%) sepia(95%) saturate(3734%) hue-rotate(295deg) brightness(1.1) contrast(1.05) drop-shadow(0 0 8px var(--neon-pink));
+  opacity: 1;
 }
+
+/* Custom top bar icon styles */
+#hub-money .nav-svg-icon {
+  filter: invert(82%) sepia(76%) saturate(1378%) hue-rotate(352deg) brightness(1.06) contrast(1.02) drop-shadow(0 0 4px var(--electric));
+  opacity: 1;
+}
+#btn-recharge .nav-svg-icon {
+  filter: invert(72%) sepia(87%) saturate(1518%) hue-rotate(119deg) brightness(1.1) contrast(1.05) drop-shadow(0 0 4px var(--neon-cyan));
+  opacity: 1;
+}
+#btn-logout .nav-svg-icon {
+  filter: invert(41%) sepia(83%) saturate(3015%) hue-rotate(330deg) brightness(1.1) contrast(1.05) drop-shadow(0 0 4px var(--hp-red));
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+#btn-logout:hover .nav-svg-icon {
+  filter: invert(41%) sepia(83%) saturate(3015%) hue-rotate(330deg) brightness(1.3) contrast(1.05) drop-shadow(0 0 8px var(--hp-red));
+  opacity: 1;
+}
+
 .type-svg-icon {
   width: 14px;
   height: 14px;
@@ -1957,6 +1983,27 @@ input:checked + .toggle-slider:before {
   height: 18px;
   vertical-align: middle;
   margin-right: 6px;
+}
+.btn-capture .action-svg-icon {
+  filter: invert(72%) sepia(87%) saturate(1518%) hue-rotate(119deg) brightness(1.1) contrast(1.05) drop-shadow(0 0 4px var(--neon-cyan));
+}
+.btn-run .action-svg-icon {
+  filter: invert(41%) sepia(83%) saturate(3015%) hue-rotate(330deg) brightness(1.1) contrast(1.05) drop-shadow(0 0 4px var(--hp-red));
+}
+
+/* Wardrobe Icon & Part Enhancement */
+.wardrobe-item-icon img,
+.part-icon img,
+.shop-item-icon img {
+  filter: drop-shadow(0 2px 6px rgba(0, 245, 212, 0.4)) brightness(1.7) contrast(1.1);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.wardrobe-item-card:hover .wardrobe-item-icon img {
+  transform: scale(1.1);
+  filter: drop-shadow(0 2px 10px rgba(168, 85, 247, 0.6)) brightness(1.9) contrast(1.15);
+}
+.wardrobe-item-card.equipped .wardrobe-item-icon img {
+  filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.6)) brightness(1.9) contrast(1.15);
 }
 
 /* === Cinematic Storyline Effects === */
