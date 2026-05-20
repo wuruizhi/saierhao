@@ -1360,7 +1360,7 @@
             },
             {
               "id": 1,
-              "name": "数据走廊",
+              "name": "合金要塞",
               "icon": "🚇",
               "description": "光缆交织的通道，充满高压电流。",
               "bgGradient": "linear-gradient(180deg, #b0bec5 0%, #90a4ae 100%)",
@@ -1395,7 +1395,7 @@
             },
             {
               "id": 2,
-              "name": "中央主脑",
+              "name": "中枢神殿",
               "icon": "🧠",
               "description": "控制整个星球的主脑核心，量子机神在此运算。",
               "bgGradient": "linear-gradient(180deg, #90a4ae 0%, #78909c 100%)",
@@ -1447,7 +1447,7 @@
           "scenes": [
             {
               "id": 0,
-              "name": "地壳裂缝",
+              "name": "幽暗冥府",
               "icon": "🌋",
               "description": "岩浆喷涌的危险裂缝。",
               "bgGradient": "linear-gradient(180deg, #ff8a65 0%, #ff7043 100%)",
@@ -1482,7 +1482,7 @@
             },
             {
               "id": 1,
-              "name": "熔岩之河",
+              "name": "猩红血池",
               "icon": "♨️",
               "description": "流淌着岩浆的地下暗河，深不见底。",
               "bgGradient": "linear-gradient(180deg, #ff7043 0%, #f4511e 100%)",
@@ -1517,7 +1517,7 @@
             },
             {
               "id": 2,
-              "name": "深渊祭坛",
+              "name": "炼狱深渊",
               "icon": "👁️",
               "description": "熔核星最深处的禁忌之地，深渊冥龙在此沉睡。",
               "bgGradient": "linear-gradient(180deg, #f4511e 0%, #d84315 100%)",
@@ -1635,7 +1635,7 @@
             },
             {
               "id": 2,
-              "name": "虚空之眼",
+              "name": "虚空裂口",
               "icon": "👁️",
               "description": "星尘渊的核心，黑洞般深邃的虚空之眼。",
               "bgGradient": "linear-gradient(180deg, #2b004d 0%, #3c0066 100%)",
@@ -1681,7 +1681,7 @@
           "scenes": [
             {
               "id": 0,
-              "name": "晶化谷",
+              "name": "晶辉大殿",
               "icon": "💎",
               "description": "满是水晶柱的幽深峡谷。",
               "bgGradient": "linear-gradient(180deg, #fffde6 0%, #fffbd6 100%)",
@@ -1699,12 +1699,12 @@
               ],
               "npcs": [
                 {
-                  "id": "npc_crystal_miner",
-                  "name": "采晶人",
+                  "id": "npc_light_sage",
+                  "name": "光之贤者",
                   "x": 20,
                   "y": 50,
-                  "sprite": "/img/npcs/npc_crystal_miner.png",
-                  "defaultText": "这些水晶里蕴含着纯粹的光能。"
+                  "sprite": "/img/npcs/npc_light_weaver.png",
+                  "defaultText": "这里是纯粹的光之世界。"
                 }
               ]
             },
@@ -1739,7 +1739,7 @@
             },
             {
               "id": 2,
-              "name": "耀光矩阵",
+              "name": "至高圣坛",
               "icon": "🔆",
               "description": "棱镜星的核心能源矩阵，极为刺眼。",
               "bgGradient": "linear-gradient(180deg, #fff8b3 0%, #fff080 100%)",
@@ -1785,7 +1785,7 @@
           "scenes": [
             {
               "id": 0,
-              "name": "腐坏沼泽",
+              "name": "毒雾边境",
               "icon": "🦠",
               "description": "冒着绿色气泡的剧毒沼泽。",
               "bgGradient": "linear-gradient(180deg, #1a331a 0%, #204020 100%)",
@@ -1803,18 +1803,18 @@
               ],
               "npcs": [
                 {
-                  "id": "npc_swamp_hermit",
-                  "name": "沼泽隐士",
+                  "id": "npc_hazmat",
+                  "name": "防化兵",
                   "x": 40,
                   "y": 60,
-                  "sprite": "/img/npcs/npc_swamp_hermit.png",
-                  "defaultText": "小心脚下，这里的水能腐蚀骨头。"
+                  "sprite": "/img/npcs/npc_plague_doctor.png",
+                  "defaultText": "这里的毒瘴非常致命！"
                 }
               ]
             },
             {
               "id": 1,
-              "name": "酸雨密林",
+              "name": "剧毒泥潭",
               "icon": "🌧️",
               "description": "下着酸雨的阴暗密林。",
               "bgGradient": "linear-gradient(180deg, #204020 0%, #2d592d 100%)",
@@ -1832,18 +1832,18 @@
               ],
               "npcs": [
                 {
-                  "id": "npc_mutant_hunter",
-                  "name": "变异猎手",
+                  "id": "npc_void_mage",
+                  "name": "虚空法师",
                   "x": 75,
                   "y": 55,
-                  "sprite": "/img/npcs/npc_mutant_hunter.png",
-                  "defaultText": "这些毒物可是绝佳的素材。"
+                  "sprite": "/img/npcs/npc_void_walker.png",
+                  "defaultText": "虚空的力量无可阻挡。"
                 }
               ]
             },
             {
               "id": 2,
-              "name": "疫病源头",
+              "name": "万毒之渊",
               "icon": "☣️",
               "description": "毒瘴的中心，散发着致命的瘟疫气息。",
               "bgGradient": "linear-gradient(180deg, #2d592d 0%, #397339 100%)",
@@ -1947,7 +1947,7 @@
             },
             {
               "id": 2,
-              "name": "协奏圣殿",
+              "name": "绝望音乐厅",
               "icon": "🎼",
               "description": "庄严的音乐圣殿，演奏着死亡的安魂曲。",
               "bgGradient": "linear-gradient(180deg, #3e007a 0%, #5200a3 100%)",
@@ -2051,7 +2051,7 @@
             },
             {
               "id": 2,
-              "name": "永恒沙漏",
+              "name": "时间尽头",
               "icon": "⏳",
               "description": "时间的核心，金色的沙粒在此倒流。",
               "bgGradient": "linear-gradient(180deg, #663300 0%, #804000 100%)",
