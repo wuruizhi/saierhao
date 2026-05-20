@@ -46,7 +46,19 @@ function createBattleRouter(db, sceneManager) {
       else if (totalIV >= 135) talentGrade = 'A';
       else if (totalIV >= 90) talentGrade = 'B';
       else if (totalIV >= 50) talentGrade = 'C';
-      return { ...s, petDef, talentGrade, totalIV };
+
+      // Calculate species rarity (种族天赋)
+      let speciesRarity = { tier: 'N', text: '普通', color: '#22c55e' };
+      if (petDef && petDef.baseStats) {
+        const bs = petDef.baseStats;
+        const bst = (bs.hp||0) + (bs.attack||0) + (bs.defense||0) + (bs.speed||0) + (bs.spAttack||0) + (bs.spDefense||0);
+        if (bst >= 580) speciesRarity = { tier: 'UR', text: '传说', color: '#ef4444' };
+        else if (bst >= 480) speciesRarity = { tier: 'SSR', text: '史诗', color: '#f59e0b' };
+        else if (bst >= 400) speciesRarity = { tier: 'SR', text: '稀有', color: '#a855f7' };
+        else if (bst >= 300) speciesRarity = { tier: 'R', text: '高级', color: '#3b82f6' };
+      }
+
+      return { ...s, petDef, talentGrade, totalIV, speciesRarity };
     });
 
     res.json({

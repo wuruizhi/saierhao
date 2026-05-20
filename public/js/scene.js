@@ -120,11 +120,14 @@ function renderSceneSpawns(vp, spawns) {
     const gradeColor = colors[sp.talentGrade] || '#9ca3af';
     const talentText = sp.talentGrade ? ` <span style="color:${gradeColor};font-weight:bold;border:1px solid ${gradeColor};padding:0 2px;border-radius:3px;background:rgba(0,0,0,0.5);font-size:10px;margin-left:2px;">天资:${sp.talentGrade}</span>` : '';
 
+    const rarity = sp.speciesRarity || { tier: 'N', color: '#22c55e' };
+    const rarityText = ` <span style="color:${rarity.color};font-weight:bold;border:1px solid ${rarity.color};padding:0 2px;border-radius:3px;background:rgba(0,0,0,0.5);font-size:10px;margin-left:2px;">种族:${rarity.tier}</span>`;
+
     const label = document.createElement('div');
     label.className = 'scene-pet-label';
     label.innerHTML = sp.isBoss
-      ? `👑 ${sp.bossName || sp.petDef?.name || '???'} Lv.${sp.level}${talentText}`
-      : `${sp.petDef?.name||'???'} Lv.${sp.level}${talentText}`;
+      ? `👑 ${sp.bossName || sp.petDef?.name || '???'} Lv.${sp.level}${rarityText}${talentText}`
+      : `${sp.petDef?.name||'???'} Lv.${sp.level}${rarityText}${talentText}`;
     el.appendChild(label);
     
     // Click pet to walk toward it, then battle when close
