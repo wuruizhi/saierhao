@@ -106,6 +106,9 @@ class PvpManager {
       case 'scene_move':
         this.handleSceneMove(userId, msg.targetX, msg.targetY);
         break;
+      case 'scene_follow_pet_changed':
+        this.handleSceneFollowPetChanged(userId, msg.followPetId);
+        break;
       case 'chat_message':
         this.handleChatMessage(userId, msg.text);
         break;
@@ -699,13 +702,21 @@ class PvpManager {
     }
     const sceneMap = this.scenePlayers.get(sceneId);
     
-    // Fetch equips
-    const dbPlayer = this.db.prepare('SELECT id FROM players WHERE user_id = ?').get(userId);
+    // Fetch equips & follow pet species ID
+    const dbPlayer = this.db.prepare('SELECT id, follow_pet_id FROM players WHERE user_id = ?').get(userId);
     const equipsList = dbPlayer ? this.db.prepare('SELECT part, item_id FROM player_equips WHERE player_id = ?').all(dbPlayer.id) : [];
     const equips = {};
     equipsList.forEach(e => { equips[e.part] = e.item_id; });
 
-    sceneMap.set(userId, { sceneId, username: player.username, x, y, targetX: x, targetY: y, equips });
+    let followPetId = null;
+    if (dbPlayer && dbPlayer.follow_pet_id) {
+      const pet = this.db.prepare('SELECT pet_id FROM player_pets WHERE id = ? AND player_id = ?').get(dbPlayer.follow_pet_id, dbPlayer.id);
+      if (pet) {
+        followPetId = pet.pet_id;
+      }
+    }
+
+    sceneMap.set(userId, { sceneId, username: player.username, x, y, targetX: x, targetY: y, equips, followPetId });
 
     // Send current players in this scene to the joining user
     const currentPlayers = Array.from(sceneMap.entries())
@@ -714,7 +725,7 @@ class PvpManager {
     this.sendTo(userId, { type: 'scene_players', players: currentPlayers });
 
     // Broadcast to others in the scene that this user joined
-    this.broadcastToScene(sceneId, { type: 'scene_player_joined', userId, username: player.username, x, y, equips }, userId);
+    this.broadcastToScene(sceneId, { type: 'scene_player_joined', userId, username: player.username, x, y, equips, followPetId }, userId);
   }
 
   handleLeaveScene(userId) {
@@ -737,6 +748,17 @@ class PvpManager {
         data.targetX = targetX;
         data.targetY = targetY;
         this.broadcastToScene(sceneId, { type: 'scene_player_moved', userId, targetX, targetY }, userId);
+        break;
+      }
+    }
+  }
+
+  handleSceneFollowPetChanged(userId, followPetId) {
+    for (const [sceneId, sceneMap] of this.scenePlayers.entries()) {
+      if (sceneMap.has(userId)) {
+        const data = sceneMap.get(userId);
+        data.followPetId = followPetId;
+        this.broadcastToScene(sceneId, { type: 'scene_player_follow_pet_changed', userId, followPetId }, userId);
         break;
       }
     }

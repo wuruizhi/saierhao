@@ -84,6 +84,9 @@ function renderSceneSpawns(vp, spawns) {
   if (!document.getElementById('player-avatar')) {
     createPlayerAvatar(vp);
   }
+  if (window.updatePlayerFollowPet && !window.getPlayerFollowPetEl()) {
+    window.updatePlayerFollowPet(window.currentFollowPetId);
+  }
   
   // Track pet elements for wandering
   const petElements = [];
@@ -736,6 +739,11 @@ function returnFromBattle() {
     const {mapId, sceneIndex} = window._battleSceneReturn;
     window._battleSceneReturn = null;
     enterScene3D(mapId, sceneIndex);
+    
+    // Check if we need to auto-play a new quest step dialogue (e.g. after defeating a boss)
+    setTimeout(() => {
+      if (window.checkAndPlayPlanetDialogue) window.checkAndPlayPlanetDialogue(mapId);
+    }, 500);
   } else {
     window._sceneReturn = null;
     document.getElementById('btn-return-scene').style.display = 'none';
@@ -885,13 +893,41 @@ function createOtherPlayerAvatar(playerInfo) {
   avatar.appendChild(imgWrapper);
   avatar.appendChild(tag);
   vp.appendChild(avatar);
+
+  let followPetEl = null;
+  let followPetPos = { x: playerInfo.x, y: playerInfo.y };
+
+  if (playerInfo.followPetId) {
+    followPetEl = document.createElement('div');
+    followPetEl.className = 'follow-pet-avatar';
+    followPetEl.style.left = followPetPos.x + '%';
+    followPetEl.style.top = followPetPos.y + '%';
+    const imgContainer = document.createElement('div');
+    imgContainer.className = 'follow-pet-img-container';
+    followPetEl.appendChild(imgContainer);
+    vp.appendChild(followPetEl);
+    if (typeof renderPetSprite === 'function') {
+      renderPetSprite(imgContainer, playerInfo.followPetId, 45);
+    }
+  }
   
-  return { el: avatar, x: playerInfo.x, y: playerInfo.y, animId: null };
+  return { 
+    el: avatar, 
+    x: playerInfo.x, 
+    y: playerInfo.y, 
+    animId: null,
+    followPetId: playerInfo.followPetId,
+    followPetEl: followPetEl,
+    followPetPos: followPetPos
+  };
 }
 
 if (window.ws) {
   window.ws.on('scene_players', (msg) => {
-    otherPlayers.forEach(p => p.el.remove());
+    otherPlayers.forEach(p => {
+      if (p.followPetEl) p.followPetEl.remove();
+      p.el.remove();
+    });
     otherPlayers.clear();
     msg.players.forEach(p => {
       const avatar = createOtherPlayerAvatar(p);
@@ -903,7 +939,11 @@ if (window.ws) {
   });
 
   window.ws.on('scene_player_joined', (msg) => {
-    if (otherPlayers.has(msg.userId)) otherPlayers.get(msg.userId).el.remove();
+    if (otherPlayers.has(msg.userId)) {
+      const p = otherPlayers.get(msg.userId);
+      if (p.followPetEl) p.followPetEl.remove();
+      p.el.remove();
+    }
     const avatar = createOtherPlayerAvatar(msg);
     if (avatar) otherPlayers.set(msg.userId, avatar);
   });
@@ -912,6 +952,7 @@ if (window.ws) {
     if (otherPlayers.has(msg.userId)) {
       const p = otherPlayers.get(msg.userId);
       if (p.animId) cancelAnimationFrame(p.animId);
+      if (p.followPetEl) p.followPetEl.remove();
       p.el.remove();
       otherPlayers.delete(msg.userId);
     }
@@ -919,6 +960,34 @@ if (window.ws) {
 
   window.ws.on('scene_player_moved', (msg) => {
     moveOtherPlayer(msg.userId, msg.targetX, msg.targetY);
+  });
+
+  window.ws.on('scene_player_follow_pet_changed', (msg) => {
+    const p = otherPlayers.get(msg.userId);
+    if (!p) return;
+
+    if (p.followPetEl) {
+      p.followPetEl.remove();
+      p.followPetEl = null;
+    }
+    p.followPetId = msg.followPetId;
+    if (p.followPetId) {
+      const vp = document.getElementById('scene-viewport');
+      if (vp) {
+        p.followPetEl = document.createElement('div');
+        p.followPetEl.className = 'follow-pet-avatar';
+        p.followPetPos = { x: p.x, y: p.y };
+        p.followPetEl.style.left = p.followPetPos.x + '%';
+        p.followPetEl.style.top = p.followPetPos.y + '%';
+        const imgContainer = document.createElement('div');
+        imgContainer.className = 'follow-pet-img-container';
+        p.followPetEl.appendChild(imgContainer);
+        vp.appendChild(p.followPetEl);
+        if (typeof renderPetSprite === 'function') {
+          renderPetSprite(imgContainer, p.followPetId, 45);
+        }
+      }
+    }
   });
 }
 
@@ -980,3 +1049,98 @@ window.showSceneChatBubble = function(userId, text, myUserId) {
     if (bubble.parentElement) bubble.remove();
   }, 4000);
 };
+
+// ===== FOLLOW PET RENDERING & MOVEMENT =====
+let playerFollowPetEl = null;
+let playerFollowPetPos = { x: 0, y: 0 };
+
+window.getPlayerFollowPetEl = function() { return playerFollowPetEl; };
+
+window.updatePlayerFollowPet = function(petId) {
+  if (playerFollowPetEl) {
+    playerFollowPetEl.remove();
+    playerFollowPetEl = null;
+  }
+  if (!petId) return;
+
+  const vp = document.getElementById('scene-viewport');
+  if (!vp) return;
+
+  playerFollowPetEl = document.createElement('div');
+  playerFollowPetEl.className = 'follow-pet-avatar';
+  playerFollowPetPos.x = playerPos.x;
+  playerFollowPetPos.y = playerPos.y;
+  playerFollowPetEl.style.left = playerFollowPetPos.x + '%';
+  playerFollowPetEl.style.top = playerFollowPetPos.y + '%';
+
+  const imgContainer = document.createElement('div');
+  imgContainer.className = 'follow-pet-img-container';
+  playerFollowPetEl.appendChild(imgContainer);
+
+  vp.appendChild(playerFollowPetEl);
+
+  if (typeof renderPetSprite === 'function') {
+    renderPetSprite(imgContainer, petId, 45);
+  }
+};
+
+function tickFollowPets() {
+  // Update local player's follow pet
+  if (playerFollowPetEl && playerFollowPetPos) {
+    const dx = playerPos.x - playerFollowPetPos.x;
+    const dy = playerPos.y - playerFollowPetPos.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > 35) {
+      playerFollowPetPos.x = playerPos.x;
+      playerFollowPetPos.y = playerPos.y;
+      playerFollowPetEl.style.left = playerFollowPetPos.x + '%';
+      playerFollowPetEl.style.top = playerFollowPetPos.y + '%';
+      playerFollowPetEl.classList.remove('walking');
+    } else if (dist > 7) {
+      playerFollowPetPos.x += dx * 0.08;
+      playerFollowPetPos.y += dy * 0.08;
+      playerFollowPetEl.style.left = playerFollowPetPos.x + '%';
+      playerFollowPetEl.style.top = playerFollowPetPos.y + '%';
+      playerFollowPetEl.classList.add('walking');
+      const petImg = playerFollowPetEl.querySelector('.follow-pet-img-container');
+      if (petImg) {
+        if (dx < -0.5) petImg.style.transform = 'scaleX(-1)';
+        else if (dx > 0.5) petImg.style.transform = 'scaleX(1)';
+      }
+    } else {
+      playerFollowPetEl.classList.remove('walking');
+    }
+  }
+
+  // Update other players' follow pets
+  otherPlayers.forEach(p => {
+    if (p.followPetEl && p.followPetPos) {
+      const dx = p.x - p.followPetPos.x;
+      const dy = p.y - p.followPetPos.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > 35) {
+        p.followPetPos.x = p.x;
+        p.followPetPos.y = p.y;
+        p.followPetEl.style.left = p.followPetPos.x + '%';
+        p.followPetEl.style.top = p.followPetPos.y + '%';
+        p.followPetEl.classList.remove('walking');
+      } else if (dist > 7) {
+        p.followPetPos.x += dx * 0.08;
+        p.followPetPos.y += dy * 0.08;
+        p.followPetEl.style.left = p.followPetPos.x + '%';
+        p.followPetEl.style.top = p.followPetPos.y + '%';
+        p.followPetEl.classList.add('walking');
+        const petImg = p.followPetEl.querySelector('.follow-pet-img-container');
+        if (petImg) {
+          if (dx < -0.5) petImg.style.transform = 'scaleX(-1)';
+          else if (dx > 0.5) petImg.style.transform = 'scaleX(1)';
+        }
+      } else {
+        p.followPetEl.classList.remove('walking');
+      }
+    }
+  });
+
+  requestAnimationFrame(tickFollowPets);
+}
+requestAnimationFrame(tickFollowPets);

@@ -610,6 +610,10 @@ function createPlayerRouter(db) {
     }
 
     db.prepare('DELETE FROM player_pets WHERE id = ?').run(petInstanceId);
+
+    if (player.follow_pet_id === petInstanceId) {
+      db.prepare('UPDATE players SET follow_pet_id = 0 WHERE id = ?').run(player.id);
+    }
     
     // Give some money as compensation
     const reward = Math.max(10, pet.level * 5);
@@ -1370,6 +1374,32 @@ function createPlayerRouter(db) {
       message,
       playerMoney: updatedPlayer.money,
       pity: pity
+    });
+  });
+
+  // Set follow pet
+  router.post('/follow-pet', authMiddleware, (req, res) => {
+    const { petInstanceId } = req.body;
+    const player = db.prepare('SELECT * FROM players WHERE user_id = ?').get(req.userId);
+    if (!player) return res.status(404).json({ error: '玩家不存在' });
+
+    let followPetId = null;
+    let followPetInstanceId = 0;
+
+    if (petInstanceId && petInstanceId !== 0) {
+      const pet = db.prepare('SELECT * FROM player_pets WHERE id = ? AND player_id = ?').get(petInstanceId, player.id);
+      if (!pet) return res.status(404).json({ error: '精灵不存在或不属于你' });
+      followPetId = pet.pet_id;
+      followPetInstanceId = pet.id;
+    }
+
+    db.prepare('UPDATE players SET follow_pet_id = ? WHERE id = ?').run(followPetInstanceId, player.id);
+
+    res.json({
+      success: true,
+      message: followPetInstanceId === 0 ? '已取消精灵跟随' : '已设置跟随精灵',
+      followPetInstanceId,
+      followPetId
     });
   });
 

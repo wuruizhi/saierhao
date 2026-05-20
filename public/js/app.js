@@ -11,6 +11,7 @@ const TYPE_ICONS = {
 };
 const PLANET_ICONS = ['','🌋','🌊','🌲','⚡','🌗'];
 var currentBattleId = null, currentUserId = null, currentUsername = null, currentEquips = {}, pvpRoomId = null, pvpInviteFrom = null, pvpTeam = [], pvpActiveIndex = 0, battlePpMap = {};
+var currentFollowPetInstanceId = null, currentFollowPetId = null;
 let SKILLS_MAP = {};
 function getSkillName(sid) { const s = SKILLS_MAP[sid]; return s ? s.name : `技能#${sid}`; }
 function getSkillDef(sid) { return SKILLS_MAP[sid] || null; }
@@ -377,6 +378,15 @@ async function loadTeam(data){
   renderPetOverview(data.teamPets, data.storagePets);
   renderFilteredPets();
   document.getElementById('team-count').textContent = `${data.teamPets.length}/6`;
+
+  // Sync follow pet state
+  const followPetInstanceId = data.player.follow_pet_id || 0;
+  const allPets = [...(data.teamPets || []), ...(data.storagePets || [])];
+  const followPet = allPets.find(p => p.id === followPetInstanceId);
+  currentFollowPetInstanceId = followPetInstanceId;
+  currentFollowPetId = followPet ? followPet.pet_id : null;
+  window.currentFollowPetInstanceId = currentFollowPetInstanceId;
+  window.currentFollowPetId = currentFollowPetId;
 }
 async function refreshTeam(){ await loadTeam(); }
 
@@ -514,6 +524,15 @@ function showPetDetail(pet, isTeam){
        <button class="btn btn-danger btn-sm" style="background:var(--hp-red);margin-left:4px;" onclick="releasePet(${pet.id})">放生</button>`;
   actionsHtml += ` <button class="btn btn-sm" style="background:linear-gradient(135deg,#facc15,#f59e0b);color:#000;margin-left:4px;" onclick="showCandyPanel(${pet.id})">🍬 喂糖果</button>`;
   actionsHtml += ` <button class="btn btn-sm" style="background:linear-gradient(135deg,#00ffcc,#00bfff);color:#000;margin-left:4px;" onclick="openSkillManage(${pet.id})">🛠️ 技能管理</button>`;
+  
+  const isFollowing = (pet.id === window.currentFollowPetInstanceId);
+  const followBtnText = isFollowing ? '🔴 取消跟随' : '🐾 精灵跟随';
+  const followBtnStyle = isFollowing
+    ? 'background:rgba(239,68,68,0.2);border:1px solid var(--hp-red);color:var(--hp-red);margin-left:4px;'
+    : 'background:linear-gradient(135deg,#a855f7,#6366f1);color:#fff;margin-left:4px;';
+  
+  actionsHtml += ` <button class="btn btn-sm" style="${followBtnStyle}" onclick="toggleFollowPet(${pet.id}, ${isFollowing})">${followBtnText}</button>`;
+  
   actions.innerHTML = actionsHtml;
 
   // Candy panel (initially hidden)
@@ -718,7 +737,15 @@ async function checkAndPlayPlanetDialogue(mapId, step) {
     const res = await API.getStoryQuests();
     const planetData = res.storyData[mapId];
     if (!planetData) return;
-    const stepData = planetData.steps.find(s => s.step === step);
+    
+    let activeStep = step;
+    if (activeStep === undefined || activeStep === null) {
+      const activeQuest = res.quests.find(q => q.planet_id == mapId && q.status === 'active');
+      if (!activeQuest) return;
+      activeStep = activeQuest.quest_step;
+    }
+    
+    const stepData = planetData.steps.find(s => s.step === activeStep);
     if (!stepData) return;
     
     // Do not auto-play dialogues for npc_talk steps, as they are triggered by clicking the NPC
@@ -779,17 +806,13 @@ async function checkAndPlayPlanetDialogue(mapId, step) {
           });
         } else if (stepData.type === 'boss_battle') {
           // Auto-trigger the boss battle
-          let attempts = 0;
-          const tryClickBoss = () => {
-            const bossEl = document.querySelector('.scene-boss');
-            if (bossEl) {
-              bossEl.click();
-            } else if (attempts < 10) {
-              attempts++;
-              setTimeout(tryClickBoss, 300);
+          setTimeout(() => {
+            if (window.startSceneBattle) {
+              window.startSceneBattle('quest_boss');
+            } else {
+              toast('无法启动Boss战，请重试', 'error');
             }
-          };
-          setTimeout(tryClickBoss, 300);
+          }, 500);
         }
       }
     };
@@ -3410,3 +3433,30 @@ document.getElementById('btn-do-checkin').addEventListener('click', () => {
     }
   });
 });
+
+window.toggleFollowPet = async function(petInstanceId, isFollowing) {
+  try {
+    const targetId = isFollowing ? 0 : petInstanceId;
+    const res = await API.setFollowPet(targetId);
+    toast(res.message);
+    document.getElementById('modal-pet-detail').classList.remove('active');
+    
+    // Update local variables
+    window.currentFollowPetInstanceId = res.followPetInstanceId;
+    window.currentFollowPetId = res.followPetId;
+    
+    // If the websocket is connected and we are in a scene, notify other players in the scene
+    if (window.ws && typeof window.ws.send === 'function') {
+      window.ws.send({ type: 'scene_follow_pet_changed', followPetId: res.followPetId });
+    }
+    
+    // Also, if the player follow pet on the map needs to be updated instantly:
+    if (typeof window.updatePlayerFollowPet === 'function') {
+      window.updatePlayerFollowPet(res.followPetId);
+    }
+    
+    refreshTeam();
+  } catch(err) {
+    toast(err.message || '操作失败', 'error');
+  }
+};

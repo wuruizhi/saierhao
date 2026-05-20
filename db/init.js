@@ -22,6 +22,7 @@ function initDB() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER UNIQUE NOT NULL,
       starter_pet_id INTEGER DEFAULT 0,
+      follow_pet_id INTEGER DEFAULT 0,
       team TEXT DEFAULT '[]',
       money INTEGER DEFAULT 999999999,
       current_map INTEGER DEFAULT 1,
@@ -235,6 +236,8 @@ function initDB() {
   try { db.exec('ALTER TABLE players ADD COLUMN checkin_streak INTEGER DEFAULT 0'); } catch(e) {}
   try { db.exec('ALTER TABLE players ADD COLUMN last_checkin TEXT DEFAULT ""'); } catch(e) {}
   try { db.exec('ALTER TABLE players ADD COLUMN total_checkins INTEGER DEFAULT 0'); } catch(e) {}
+
+  try { db.exec('ALTER TABLE players ADD COLUMN follow_pet_id INTEGER DEFAULT 0'); } catch(e) {}
 
   return db;
 }

@@ -92,7 +92,8 @@ const API = {
   saveBase(items) { return this.request('POST', '/player/base/save', { items }); },
   getBasePets() { return this.request('GET', '/player/base/pets'); },
   toggleBasePet(petId, inBase) { return this.request('POST', '/player/base/pets/toggle', { petId, inBase }); },
-  claimBaseExp() { return this.request('POST', '/player/base/claim-exp'); }
+  claimBaseExp() { return this.request('POST', '/player/base/claim-exp'); },
+  setFollowPet(petInstanceId) { return this.request('POST', '/player/follow-pet', { petInstanceId }); }
 };
 window.API = API;
 

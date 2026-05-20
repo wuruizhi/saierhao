@@ -93,7 +93,24 @@ function createBattleRouter(db, sceneManager) {
     let isBoss = false;
     let essenceId = null;
 
-    if (spawnId && sceneManager) {
+    if (spawnId === 'quest_boss') {
+      const activeQuest = db.prepare('SELECT * FROM player_story_quests WHERE player_id = ? AND planet_id = ? AND status = "active"').get(player.id, mapId);
+      if (!activeQuest) return res.status(400).json({ error: '没有活跃的任务Boss' });
+      
+      const storyQuestsData = require('../data/story_quests.json');
+      const planetData = storyQuestsData.planets[mapId];
+      if (!planetData) return res.status(400).json({ error: '无效的星球数据' });
+      
+      const stepData = planetData.steps.find(s => s.step === activeQuest.quest_step);
+      if (!stepData || stepData.type !== 'boss_battle') return res.status(400).json({ error: '当前没有Boss战任务' });
+      
+      let tId = stepData.targetId;
+      if (typeof tId === 'string' && tId.startsWith('boss_')) tId = parseInt(tId.split('_')[1], 10);
+      
+      wildPetData = { petId: tId, level: 40, isBoss: true, bossName: stepData.character || "任务Boss" };
+      isBoss = true;
+      essenceId = null;
+    } else if (spawnId && sceneManager) {
       const spawn = sceneManager.getSpawn(mapId, sceneIndex, spawnId);
       if (!spawn) return res.status(400).json({ error: '该精灵已消失' });
       sceneManager.removePet(mapId, sceneIndex, spawnId);
@@ -239,7 +256,11 @@ function createBattleRouter(db, sceneManager) {
               if (Array.isArray(stepData.targetId)) {
                 validTarget = stepData.targetId.includes(battle.wildPetOriginal.pet_id);
               } else if (stepData.targetId) {
-                validTarget = (battle.wildPetOriginal.pet_id === stepData.targetId);
+                let tId = stepData.targetId;
+                if (typeof tId === 'string' && tId.startsWith('boss_')) {
+                  tId = parseInt(tId.split('_')[1], 10);
+                }
+                validTarget = (battle.wildPetOriginal.pet_id === tId);
               } else {
                 validTarget = true;
               }
