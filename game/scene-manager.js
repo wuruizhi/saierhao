@@ -62,7 +62,7 @@ class SceneManager {
   /**
    * Ensure a boss is always present in scenes with boss config
    */
-  ensureBossSpawn(mapId, sceneIndex) {
+  ensureBossSpawn(mapId, sceneIndex, forceRefresh = false) {
     const scene = this.getScene(mapId, sceneIndex);
     if (!scene || !scene.boss) return;
 
@@ -70,8 +70,19 @@ class SceneManager {
     const spawns = this.scenes.get(key) || [];
     
     // Check if a boss already exists
-    const hasBoss = spawns.some(s => s.isBoss);
-    if (hasBoss) return;
+    const bossIdx = spawns.findIndex(s => s.isBoss);
+    if (bossIdx !== -1 && !forceRefresh) return;
+
+    const ivs = {
+      hp: Math.floor(Math.random() * 32),
+      attack: Math.floor(Math.random() * 32),
+      defense: Math.floor(Math.random() * 32),
+      speed: Math.floor(Math.random() * 32),
+      spAttack: Math.floor(Math.random() * 32),
+      spDefense: Math.floor(Math.random() * 32)
+    };
+    const NATURES = ['勇敢','固执','调皮','淡定','孤僻','急躁','慰性','谨慎','大胆','冒失','怒性','温顺','认真','天真','稳重'];
+    const nature = NATURES[Math.floor(Math.random() * NATURES.length)];
 
     // Force-spawn a boss
     const boss = {
@@ -81,6 +92,8 @@ class SceneManager {
       isBoss: true,
       bossName: scene.boss.name,
       essenceId: scene.boss.essenceId,
+      ivs,
+      nature,
       // Boss gets a prominent position
       x: 50 + (Math.random() - 0.5) * 20,
       y: 30 + Math.random() * 15,
@@ -89,7 +102,11 @@ class SceneManager {
       spawnedAt: Date.now()
     };
 
-    spawns.push(boss);
+    if (bossIdx !== -1) {
+      spawns[bossIdx] = boss;
+    } else {
+      spawns.push(boss);
+    }
     this.scenes.set(key, spawns);
   }
 
@@ -114,6 +131,17 @@ class SceneManager {
     const level = wildPetDef.minLevel + Math.floor(Math.random() * (wildPetDef.maxLevel - wildPetDef.minLevel + 1));
     const petId = wildPetDef.petId;
 
+    const ivs = {
+      hp: Math.floor(Math.random() * 32),
+      attack: Math.floor(Math.random() * 32),
+      defense: Math.floor(Math.random() * 32),
+      speed: Math.floor(Math.random() * 32),
+      spAttack: Math.floor(Math.random() * 32),
+      spDefense: Math.floor(Math.random() * 32)
+    };
+    const NATURES = ['勇敢','固执','调皮','淡定','孤僻','急躁','慰性','谨慎','大胆','冒失','怒性','温顺','认真','天真','稳重'];
+    const nature = NATURES[Math.floor(Math.random() * NATURES.length)];
+
     return {
       spawnId: uuidv4(),
       petId,
@@ -121,6 +149,8 @@ class SceneManager {
       isBoss: false,
       bossName: null,
       essenceId: null,
+      ivs,
+      nature,
       // Random position (percentage)
       x: 10 + Math.random() * 80,
       y: 20 + Math.random() * 55,
@@ -179,8 +209,8 @@ class SceneManager {
 
             if (Date.now() - last >= interval) {
               this.spawnPets(map.id, i);
-              // Always ensure boss
-              this.ensureBossSpawn(map.id, i);
+              // Always ensure boss (force refresh periodically to regenerate boss attributes)
+              this.ensureBossSpawn(map.id, i, true);
             }
           }
         }

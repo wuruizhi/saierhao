@@ -40,7 +40,13 @@ function createBattleRouter(db, sceneManager) {
     // Enrich spawn data with pet definitions
     const enrichedSpawns = spawns.map(s => {
       const petDef = petsData.pets.find(p => p.id === s.petId);
-      return { ...s, petDef };
+      const totalIV = Object.values(s.ivs || {}).reduce((a, b) => a + (b || 15), 0);
+      let talentGrade = 'D';
+      if (totalIV >= 165) talentGrade = 'S';
+      else if (totalIV >= 135) talentGrade = 'A';
+      else if (totalIV >= 90) talentGrade = 'B';
+      else if (totalIV >= 50) talentGrade = 'C';
+      return { ...s, petDef, talentGrade, totalIV };
     });
 
     res.json({
@@ -131,7 +137,7 @@ function createBattleRouter(db, sceneManager) {
       wildPetData = { petId: wildPetDef.petId, level, isBoss: false };
     }
 
-    const wildPet = createWildPet(wildPetData.petId, wildPetData.level);
+    const wildPet = createWildPet(wildPetData.petId, wildPetData.level, wildPetData.ivs, wildPetData.nature);
 
     // Random weather (20% chance of random weather)
     const WEATHERS = ['sun', 'rain', 'sandstorm', 'hail'];
@@ -220,8 +226,8 @@ function createBattleRouter(db, sceneManager) {
             .run(BOSS_MONEY_REWARD, battle.playerId);
 
           // Grant essence
-          db.prepare('INSERT INTO player_essences (player_id, essence_id) VALUES (?, ?)')
-            .run(battle.playerId, battle.essenceId);
+          db.prepare('INSERT INTO player_essences (player_id, essence_id, ivs, nature) VALUES (?, ?, ?, ?)')
+            .run(battle.playerId, battle.essenceId, JSON.stringify(battle.wildPetOriginal.ivs || {}), battle.wildPetOriginal.nature || '');
 
           const essenceDef = itemsData.essences[battle.essenceId];
           bossReward = {
@@ -427,7 +433,7 @@ function createBattleRouter(db, sceneManager) {
       const inTeam = teamCount < 6;
 
       const instanceId = createPetInstance(
-        db, player.id, wp.pet_id, wp.level, inTeam, inTeam ? teamCount : -1
+        db, player.id, wp.pet_id, wp.level, inTeam, inTeam ? teamCount : -1, wp.ivs, wp.nature
       );
 
       // Legend capsule: boost to level 30

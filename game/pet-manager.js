@@ -74,8 +74,8 @@ function getSkillsAtLevel(petId, level) {
 /**
  * Create a new pet instance for a player
  */
-function createPetInstance(db, playerId, petId, level = 5, inTeam = false, teamOrder = -1) {
-  const ivs = {
+function createPetInstance(db, playerId, petId, level = 5, inTeam = false, teamOrder = -1, customIvs = null, customNature = null) {
+  const ivs = customIvs || {
     hp: Math.floor(Math.random() * 32),
     attack: Math.floor(Math.random() * 32),
     defense: Math.floor(Math.random() * 32),
@@ -85,7 +85,7 @@ function createPetInstance(db, playerId, petId, level = 5, inTeam = false, teamO
   };
   const evs = { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0 };
   
-  const nature = getRandomNature();
+  const nature = customNature || getRandomNature();
   const stats = calculateStats(petId, level, ivs, evs, nature);
   if (!stats) return null;
 

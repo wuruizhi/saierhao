@@ -116,11 +116,15 @@ function renderSceneSpawns(vp, spawns) {
     
     el.appendChild(pet3d);
     
+    const colors = { 'S': '#f59e0b', 'A': '#a855f7', 'B': '#3b82f6', 'C': '#22c55e', 'D': '#9ca3af' };
+    const gradeColor = colors[sp.talentGrade] || '#9ca3af';
+    const talentText = sp.talentGrade ? ` <span style="color:${gradeColor};font-weight:bold;border:1px solid ${gradeColor};padding:0 2px;border-radius:3px;background:rgba(0,0,0,0.5);font-size:10px;margin-left:2px;">天资:${sp.talentGrade}</span>` : '';
+
     const label = document.createElement('div');
     label.className = 'scene-pet-label';
-    label.textContent = sp.isBoss
-      ? `👑 ${sp.bossName || sp.petDef?.name || '???'} Lv.${sp.level}`
-      : `${sp.petDef?.name||'???'} Lv.${sp.level}`;
+    label.innerHTML = sp.isBoss
+      ? `👑 ${sp.bossName || sp.petDef?.name || '???'} Lv.${sp.level}${talentText}`
+      : `${sp.petDef?.name||'???'} Lv.${sp.level}${talentText}`;
     el.appendChild(label);
     
     // Click pet to walk toward it, then battle when close

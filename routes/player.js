@@ -469,7 +469,9 @@ function createPlayerRouter(db) {
     // Create pet (幼体, level 1)
     const teamCount = db.prepare('SELECT COUNT(*) as c FROM player_pets WHERE player_id = ? AND in_team = 1').get(player.id).c;
     const inTeam = teamCount < 6;
-    const instanceId = createPetInstance(db, player.id, def.hatchPetId, 1, inTeam, inTeam ? teamCount : -1);
+    const customIvs = essence.ivs ? JSON.parse(essence.ivs) : null;
+    const customNature = essence.nature || null;
+    const instanceId = createPetInstance(db, player.id, def.hatchPetId, 1, inTeam, inTeam ? teamCount : -1, customIvs, customNature);
 
     // Remove essence
     db.prepare('DELETE FROM player_essences WHERE id = ?').run(essenceDbId);

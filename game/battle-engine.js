@@ -666,12 +666,22 @@ function chooseEnemySkill(enemyPet) {
   return available[Math.floor(Math.random() * available.length)];
 }
 
-function createWildPet(petId, level) {
+function createWildPet(petId, level, pregeneratedIvs = null, pregeneratedNature = null) {
   const petDef = petsData.pets.find(p => p.id === petId);
   if (!petDef) return null;
 
-  const { calculateStats, getSkillsAtLevel } = require('./pet-manager');
-  const stats = calculateStats(petId, level);
+  const { calculateStats, getSkillsAtLevel, getRandomNature } = require('./pet-manager');
+  const ivs = pregeneratedIvs || {
+    hp: Math.floor(Math.random() * 32),
+    attack: Math.floor(Math.random() * 32),
+    defense: Math.floor(Math.random() * 32),
+    speed: Math.floor(Math.random() * 32),
+    spAttack: Math.floor(Math.random() * 32),
+    spDefense: Math.floor(Math.random() * 32)
+  };
+  const nature = pregeneratedNature || getRandomNature();
+
+  const stats = calculateStats(petId, level, ivs, {}, nature);
   const skills = getSkillsAtLevel(petId, level);
 
   return {
@@ -690,7 +700,9 @@ function createWildPet(petId, level) {
     _critRateMult: 1.0,
     _critUpTurns: 0,
     _shieldHp: 0,
-    _origStats: null
+    _origStats: null,
+    ivs,
+    nature
   };
 }
 

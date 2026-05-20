@@ -78,6 +78,8 @@ function initDB() {
       hatching INTEGER DEFAULT 0,
       hatch_start DATETIME,
       hatch_duration INTEGER DEFAULT 300,
+      ivs TEXT,
+      nature TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (player_id) REFERENCES players(id)
     );
@@ -238,6 +240,9 @@ function initDB() {
   try { db.exec('ALTER TABLE players ADD COLUMN total_checkins INTEGER DEFAULT 0'); } catch(e) {}
 
   try { db.exec('ALTER TABLE players ADD COLUMN follow_pet_id INTEGER DEFAULT 0'); } catch(e) {}
+
+  try { db.exec('ALTER TABLE player_essences ADD COLUMN ivs TEXT'); } catch(e) {}
+  try { db.exec('ALTER TABLE player_essences ADD COLUMN nature TEXT'); } catch(e) {}
 
   return db;
 }
