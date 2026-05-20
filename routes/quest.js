@@ -5,6 +5,7 @@ const path = require('path');
 
 // Load story quests data
 const storyQuestsData = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/story_quests.json'), 'utf8'));
+const mapsData = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/maps.json'), 'utf8'));
 
 function createQuestRouter(db) {
   const router = express.Router();
@@ -15,6 +16,34 @@ function createQuestRouter(db) {
     return player ? player.id : null;
   };
 
+  const enrichQuest = (q) => {
+    if (!q) return q;
+    let targetSceneIndex = 0;
+    const planetData = storyQuestsData.planets[q.planet_id];
+    if (planetData) {
+      const stepDef = planetData.steps.find(s => s.step === q.quest_step);
+      if (stepDef) {
+        let planetMap = null;
+        for (const g of (mapsData.galaxies || [])) {
+          const found = g.planets.find(m => m.id == q.planet_id);
+          if (found) { planetMap = found; break; }
+        }
+        if (planetMap && planetMap.scenes) {
+          if (stepDef.type === 'npc_talk' && stepDef.targetId) {
+            const sceneIdx = planetMap.scenes.findIndex(sc => 
+              (sc.npcs || []).some(npc => npc.id === stepDef.targetId)
+            );
+            if (sceneIdx !== -1) targetSceneIndex = sceneIdx;
+          } else if (stepDef.type === 'boss_battle') {
+            const sceneIdx = planetMap.scenes.findIndex(sc => sc.boss !== undefined && sc.boss !== null);
+            if (sceneIdx !== -1) targetSceneIndex = sceneIdx;
+          }
+        }
+      }
+    }
+    return { ...q, targetSceneIndex };
+  };
+
   // Get current story quests progress
   router.get('/story', authMiddleware, (req, res) => {
     try {
@@ -22,7 +51,7 @@ function createQuestRouter(db) {
       if (!playerId) return res.status(404).json({ error: 'Player not found' });
 
       const stmt = db.prepare('SELECT * FROM player_story_quests WHERE player_id = ?');
-      const quests = stmt.all(playerId);
+      const quests = stmt.all(playerId).map(enrichQuest);
       res.json({ quests, storyData: storyQuestsData.planets });
     } catch (err) {
       console.error('Get story quests error:', err);
@@ -51,7 +80,8 @@ function createQuestRouter(db) {
         const insertStmt = db.prepare('INSERT INTO player_story_quests (player_id, planet_id, quest_step, progress, status) VALUES (?, ?, 0, 0, \'active\')');
         insertStmt.run(playerId, planetId);
         
-        return res.json({ success: true, message: 'Quest started', step: 0 });
+        const createdQuest = db.prepare('SELECT * FROM player_story_quests WHERE player_id = ? AND planet_id = ?').get(playerId, planetId);
+        return res.json({ success: true, message: 'Quest started', step: 0, quest: enrichQuest(createdQuest) });
       }
 
       const currentStepDef = planetData.steps.find(s => s.step === quest.quest_step);
@@ -91,7 +121,7 @@ function createQuestRouter(db) {
 
       // Return fresh quest data
       const updatedQuest = db.prepare('SELECT * FROM player_story_quests WHERE player_id = ? AND planet_id = ?').get(playerId, planetId);
-      res.json({ success: true, quest: updatedQuest, rewards: currentStepDef.rewards || null });
+      res.json({ success: true, quest: enrichQuest(updatedQuest), rewards: currentStepDef.rewards || null });
 
     } catch (err) {
       console.error('Advance story quest error:', err);
