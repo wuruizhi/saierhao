@@ -1330,6 +1330,37 @@ async function doBattleAction(skillId){
       currentBattleId = null;
       if(r.playerWin){
         const p=document.createElement('p'); p.textContent=`🎉 胜利！获得 ${r.expGain} 经验 ${r.moneyGain?'+ '+r.moneyGain+'💰':''}`; p.style.color='var(--neon-cyan)'; log.appendChild(p);
+        
+        // Random Quest Materials Drop on victory
+        if (window.QuestSystem && window.currentMapId !== null) {
+          const mapId = window.currentMapId;
+          let droppedItem = null;
+          let droppedName = "";
+          
+          if (mapId === 1 && Math.random() < 0.6) {
+            droppedItem = Math.random() < 0.5 ? 'sulfur' : 'charcoal';
+            droppedName = droppedItem === 'sulfur' ? '硫磺矿石' : '木炭灰';
+          } else if (mapId === 2 && Math.random() < 0.6) {
+            droppedItem = 'pearl';
+            droppedName = '深海珍珠';
+          } else if (mapId === 4 && Math.random() < 0.6) {
+            droppedItem = 'iron_ore';
+            droppedName = '铁矿石';
+          } else if (mapId === 6 && Math.random() < 0.6) {
+            droppedItem = 'frost_water';
+            droppedName = '冰霜之水';
+          }
+          
+          if (droppedItem) {
+            window.QuestSystem.addMaterial(droppedItem, 1);
+            const dp = document.createElement('p');
+            dp.textContent = `🎁 战利品掉落: [${droppedName}] x1 (已放入任务背包)`;
+            dp.style.color = '#10b981';
+            dp.style.fontWeight = 'bold';
+            log.appendChild(dp);
+          }
+        }
+
         if(r.bossReward){
           const bp=document.createElement('p'); bp.textContent=`👑 Boss奖励：${r.bossReward.essenceName} + ${r.bossReward.money}💰`; bp.style.color='#ffd700'; log.appendChild(bp);
         }

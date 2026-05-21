@@ -894,6 +894,14 @@ window.returnFromBattle = returnFromBattle;
 window.loadEssences = loadEssences;
 window.enterScene3D = enterScene3D;
 
+// Map local let variables to window properties so external scripts can access/modify them
+Object.defineProperty(window, 'currentMapId', { get() { return currentMapId; }, set(v) { currentMapId = v; } });
+Object.defineProperty(window, 'currentSceneIndex', { get() { return currentSceneIndex; }, set(v) { currentSceneIndex = v; } });
+Object.defineProperty(window, 'playerMoving', { get() { return playerMoving; }, set(v) { playerMoving = v; } });
+Object.defineProperty(window, 'playerPos', { get() { return playerPos; }, set(v) { playerPos = v; } });
+Object.defineProperty(window, 'playerAvatar', { get() { return playerAvatar; }, set(v) { playerAvatar = v; } });
+Object.defineProperty(window, 'playerMoveAnim', { get() { return playerMoveAnim; }, set(v) { playerMoveAnim = v; } });
+
 // ===== MMO SCENE SYNCHRONIZATION =====
 let otherPlayers = new Map();
 
