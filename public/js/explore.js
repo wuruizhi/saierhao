@@ -67,6 +67,7 @@
 
   // 4. Transit rules (gas mask, dynamite, conch)
   function checkTransitAllowed(mapId, fromIdx, toIdx) {
+    if (!window.QuestSystem) return true; // QuestSystem not loaded yet, allow transit
     const stage = window.QuestSystem.stage;
     
     // Planet 1 (火山星): Scene 0 -> 1 blocked by rocks
@@ -103,7 +104,7 @@
       }
     }
 
-    if (isBoss) {
+    if (isBoss && window.QuestSystem) {
       const mapId = window.currentMapId;
       const stage = window.QuestSystem.stage;
 
@@ -147,6 +148,7 @@
     
     const mapId = window.currentMapId;
     const sceneIdx = window.currentSceneIndex;
+    if (!window.QuestSystem) return;
     const stage = window.QuestSystem.stage;
     
     // 1) Volcanic Rocks on Planet 1, Scene 0

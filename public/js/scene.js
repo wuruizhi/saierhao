@@ -893,6 +893,8 @@ async function useSpecialItem(petInstanceId, itemId, itemName) {
 window.returnFromBattle = returnFromBattle;
 window.loadEssences = loadEssences;
 window.enterScene3D = enterScene3D;
+window.movePlayerTo = movePlayerTo;
+window.startSceneBattle = startSceneBattle;
 
 // Map local let variables to window properties so external scripts can access/modify them
 Object.defineProperty(window, 'currentMapId', { get() { return currentMapId; }, set(v) { currentMapId = v; } });
