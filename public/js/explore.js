@@ -15,20 +15,19 @@
         console.log("[Edge Teleport] Left edge triggered");
         if (window.playerMoveAnim) cancelAnimationFrame(window.playerMoveAnim);
         window.playerMoving = false;
-        window.playerPos.x = 88; // Place player on right side of next scene
-        window.enterScene3D(mapId, currentIdx - 1);
+        window.enterScene3D(mapId, currentIdx - 1, { x: 88, y: 80 });
       }
     }
     // Right edge transition (x >= 94%)
     else if (x >= 94) {
-      API.getMaps().then(({ maps }) => {
-        const map = maps.find(m => m.id === mapId);
+      API.getMaps().then(({ galaxies = [] }) => {
+        let map = null;
+        for (const g of galaxies) { map = (g.planets || []).find(m => m.id === mapId); if (map) break; }
         if (map && map.scenes && currentIdx < map.scenes.length - 1) {
           console.log("[Edge Teleport] Right edge triggered");
           if (window.playerMoveAnim) cancelAnimationFrame(window.playerMoveAnim);
           window.playerMoving = false;
-          window.playerPos.x = 12; // Place player on left side of next scene
-          window.enterScene3D(mapId, currentIdx + 1);
+          window.enterScene3D(mapId, currentIdx + 1, { x: 12, y: 80 });
         }
       }).catch(e => {});
     }
@@ -36,7 +35,7 @@
 
   // 2. Wrap enterScene3D to render interactive entities and add boss effect
   const origEnterScene3D = window.enterScene3D;
-  window.enterScene3D = async function(mapId, sceneIndex) {
+  window.enterScene3D = async function(mapId, sceneIndex, spawnPos) {
     // Check transition blockages
     if (!checkTransitAllowed(mapId, window.currentSceneIndex, sceneIndex)) {
       // Reposition player slightly back so they don't loop trigger
@@ -48,7 +47,7 @@
       return;
     }
     
-    await origEnterScene3D(mapId, sceneIndex);
+    await origEnterScene3D(mapId, sceneIndex, spawnPos);
     
     // Draw entities & boss glow
     renderSceneEntities();
@@ -319,6 +318,11 @@
       e.stopPropagation();
       clickCb();
     });
+    el.addEventListener('touchstart', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      clickCb();
+    }, { passive: false });
     
     vp.appendChild(el);
   }

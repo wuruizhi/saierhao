@@ -1,6 +1,7 @@
 const express = require('express');
 const { authMiddleware } = require('../middleware/auth');
 const { createPetInstance, healPet, addExp } = require('../game/pet-manager');
+const { incrementQuestProgress } = require('../game/quest-manager');
 const petsData = require('../data/pets.json');
 const skillsData = require('../data/skills.json');
 const itemsData = require('../data/items.json');

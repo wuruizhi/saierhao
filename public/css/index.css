@@ -24,6 +24,7 @@
   --exp-blue: #3b82f6;
   --radius: 16px;
   --radius-sm: 10px;
+  --topbar-h: 56px;
   --transition: .4s cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -31,6 +32,9 @@
 
 html, body {
   height: 100%; width: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
   font-family: 'Noto Sans SC', system-ui, sans-serif;
   background: var(--bg-deep);
   background-image: 
@@ -39,6 +43,9 @@ html, body {
   color: var(--text-primary);
   overflow: hidden;
 }
+
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
 
 #stars-canvas {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -100,8 +107,6 @@ html, body {
   background: linear-gradient(135deg, #64748b, #475569);
   color: #fff; padding: 10px 20px;
 }
-
-.btn-full { width: 100%; }
 .btn-lg { padding: 14px 36px; font-size: 17px; }
 .btn-sm { padding: 6px 14px; font-size: 13px; }
 
@@ -280,7 +285,7 @@ html, body {
   flex-shrink: 0; height: 56px;
 }
 .top-bar.visible { display: flex; }
-body.has-topbar .screen { padding-top: 56px; }
+body.has-topbar .screen { padding-top: var(--topbar-h); }
 .hub-user-info { display: flex; gap: 16px; align-items: center; }
 .hub-username { font-weight: 700; color: var(--neon-cyan); }
 .hub-money { color: var(--electric); font-weight: 700; }
@@ -296,7 +301,6 @@ body.has-topbar .screen { padding-top: 56px; }
   color: var(--text-secondary); font-family: inherit; font-size: 12px; font-weight: 600;
   border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition);
 }
-.hub-nav-btn .nav-icon { font-size: 20px; }
 .hub-nav-btn.active { background: rgba(0,245,212,.1); color: var(--neon-cyan); }
 .hub-nav-btn:hover { background: rgba(0,245,212,.05); }
 
@@ -351,11 +355,6 @@ body.has-topbar .screen { padding-top: 56px; }
 .planet-name { font-size: 18px; font-weight: 900; color: var(--planet-color); margin-bottom: 6px; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
 .planet-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4; }
 .planet-req { font-size: 11px; padding: 3px 8px; border-radius: 4px; background: rgba(255,255,255,0.1); display: inline-block; font-weight: 600; }
-
-.planet-icon { font-size: 48px; margin-bottom: 12px; }
-.planet-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
-.planet-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5; }
-.planet-req { font-size: 12px; color: var(--text-dim); }
 
 /* ===== PET GRID ===== */
 .team-subsection { margin-bottom: 32px; }
@@ -499,7 +498,7 @@ body.has-topbar .screen { padding-top: 56px; }
 .modal.active { display: flex; }
 
 .modal-content {
-  width: 90%; max-width: 480px; max-height: 85vh; overflow-y: auto;
+  width: 90%; max-width: 480px; max-height: 85vh; max-height: 85dvh; overflow-y: auto;
   padding: 28px; position: relative;
 }
 .modal-close {
@@ -524,7 +523,7 @@ body.has-topbar .screen { padding-top: 56px; }
 .player-list-item .player-name { font-weight: 600; }
 
 /* ===== HEAL CENTER ===== */
-.heal-center { text-align: center; padding: 48px 32px; max-width: 400px; margin: 0 auto; }
+.heal-center { position: relative; overflow: hidden; text-align: center; padding: 48px 32px; max-width: 400px; margin: 0 auto; }
 .heal-icon { font-size: 64px; margin-bottom: 16px; }
 .heal-center h2 { margin-bottom: 8px; }
 .heal-center p { color: var(--text-secondary); margin-bottom: 24px; }
@@ -563,6 +562,7 @@ body.has-topbar .screen { padding-top: 56px; }
 
 /* ===== TOAST ===== */
 #toast-container { position: fixed; top: 20px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+body.has-topbar #toast-container { top: calc(var(--topbar-h) + 12px); }
 .toast {
   padding: 14px 20px; border-radius: var(--radius-sm);
   background: var(--bg-card); border: 1px solid var(--glass-border);
@@ -579,9 +579,7 @@ body.has-topbar .screen { padding-top: 56px; }
 
 /* ===== BATTLE ANIMATIONS ===== */
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
-@keyframes flash { 0%,100%{opacity:1} 50%{opacity:.2} }
 .anim-shake { animation: shake .3s ease 2; }
-.anim-flash { animation: flash .15s ease 3; }
 
 /* ===== PET SPRITE ANIMATIONS ===== */
 .pet-anim-wrapper { display: flex; align-items: center; justify-content: center; }
@@ -610,7 +608,7 @@ body.has-topbar .screen { padding-top: 56px; }
 
 /* ===== FLOATING CHAT ===== */
 .chat-float-toggle {
-  position: fixed; bottom: 24px; right: 24px; z-index: 500;
+  position: fixed; bottom: 24px; right: 24px; z-index: 90;
   width: 56px; height: 56px; border-radius: 50%;
   background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
   color: #0a0e1a; font-size: 26px;
@@ -630,7 +628,7 @@ body.has-topbar .screen { padding-top: 56px; }
 }
 
 .chat-float-panel {
-  position: fixed; bottom: 90px; right: 24px; z-index: 499;
+  position: fixed; bottom: 90px; right: 24px; z-index: 89;
   width: 360px; max-width: calc(100vw - 32px); height: 420px; max-height: 60vh;
   background: rgba(10, 14, 26, 0.95); backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border); border-radius: 16px;
@@ -668,10 +666,6 @@ body.has-topbar .screen { padding-top: 56px; }
 .chat-msg.self .chat-msg-user { color: var(--neon-blue); }
 .chat-msg-text { color: var(--text-primary); }
 .chat-msg-time { font-size: 10px; color: var(--text-dim); margin-top: 2px; text-align: right; }
-.chat-msg-system {
-  text-align: center; color: var(--text-dim); font-size: 11px;
-  padding: 4px; font-style: italic;
-}
 
 .chat-input-bar {
   display: flex; gap: 8px; padding: 10px 12px;
@@ -691,62 +685,9 @@ body.has-topbar .screen { padding-top: 56px; }
 .hub-nav { display: flex; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .hub-nav::-webkit-scrollbar { display: none; }
 
-@media (max-width: 640px) {
-  .game-logo { font-size: 36px; }
-  .starter-grid { grid-template-columns: 1fr; }
-  .hub-nav-btn span:not(.nav-icon) { display: none; }
-  .hub-nav-btn { padding: 8px 10px; min-width: 44px; }
-  .planet-grid { grid-template-columns: 1fr; }
-  .battle-pet-sprite { width: 90px; height: 90px; }
-  .scene-select-grid { grid-template-columns: 1fr; }
-
-  /* Hub sections: full width, tighter padding */
-  .hub-section { padding: 12px 8px; }
-  .section-title { font-size: 18px; }
-
-  /* Shop */
-  .shop-top-tab { padding: 10px 8px; font-size: 13px; }
-  .shop-sub-tab { padding: 6px 12px; font-size: 12px; }
-  .shop-item-panel { max-height: 340px; }
-  .shop-item { padding: 8px; gap: 6px; }
-  .shop-item-icon { font-size: 22px; width: 32px; }
-  .shop-item-name { font-size: 13px; }
-  .shop-item-desc { font-size: 10px; }
-  .shop-buy-btn { min-width: 64px; font-size: 11px !important; padding: 5px 10px !important; }
-  .shop-item-owned { width: 46px; font-size: 11px; }
-
-  /* Battle */
-  .battle-pet-info { font-size: 13px; }
-  .skill-grid { grid-template-columns: 1fr; gap: 6px; }
-  .skill-btn { padding: 10px; }
-
-  /* Scene viewport */
-  #scene-viewport { height: 50vh; min-height: 280px; }
-
-  /* Chat */
-  .chat-float-toggle { bottom: 16px; right: 16px; width: 48px; height: 48px; font-size: 22px; }
-  .chat-float-panel {
-    bottom: 72px; right: 8px; left: 8px; width: auto;
-    max-height: 50vh; height: 360px;
-  }
-
-  /* Auth */
-  .auth-card { padding: 24px 16px; margin: 0 8px; }
-
-  /* PVP online list */
-  .online-player-item { flex-direction: column; gap: 6px; }
-
-  /* Wardrobe */
-  .wardrobe-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .wardrobe-item-icon { font-size: 1.8rem; }
-
-  /* Modal */
-  .modal .modal-content { width: 95%; padding: 20px 12px; }
-
-  /* Global touch targets min 44px */
-  .btn, button { min-height: 40px; }
-}
-
+/* Dialogue action buttons */
+.dialogue-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dialogue-actions .btn { padding: 6px 12px; font-size: 13px; }
 /* ===== BTN XS ===== */
 .btn-xs { padding: 4px 10px; font-size: 12px; }
 .btn-back { background: rgba(255,255,255,.1); color: var(--text-secondary); padding: 6px 14px; font-size: 13px; }
@@ -761,7 +702,7 @@ body.has-topbar .screen { padding-top: 56px; }
 .btn-back-fixed:hover { background: rgba(0,245,212,.15); border-color: var(--neon-cyan); }
 
 /* ===== PLANET DETAIL / SCENE SELECT ===== */
-#screen-planet-detail { justify-content: flex-start; padding-top: 40px; }
+#screen-planet-detail { justify-content: flex-start; padding-top: calc(var(--topbar-h) + 56px); }
 .planet-detail-container { z-index: 2; width: 90%; max-width: 800px; text-align: center; }
 .scene-select-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
 .scene-card {
@@ -784,6 +725,7 @@ body.has-topbar .screen { padding-top: 56px; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 16px; background: rgba(0,0,0,.6); flex-shrink: 0;
 }
+.scene-info-bar .btn-back-fixed { position: static; top: auto; left: auto; }
 .scene-name { font-weight: 700; font-size: 16px; }
 .scene-timer { font-size: 13px; color: var(--text-secondary); }
 .scene-viewport {
@@ -801,20 +743,6 @@ body.has-topbar .screen { padding-top: 56px; }
   display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; flex-shrink: 0;
   background: rgba(0,0,0,.4); border-radius: var(--radius-sm); margin: 0 8px;
 }
-.scene-nav-btn {
-  display: flex; align-items: center; gap: 4px; padding: 6px 14px;
-  background: rgba(255,255,255,.05); border: 1px solid var(--glass-border);
-  border-radius: 20px; color: var(--text-secondary); font-family: inherit;
-  font-size: 12px; font-weight: 600; cursor: pointer; transition: var(--transition);
-  white-space: nowrap; flex-shrink: 0;
-}
-.scene-nav-btn:hover { background: rgba(0,245,212,.1); border-color: var(--neon-cyan); color: var(--neon-cyan); }
-.scene-nav-btn.active {
-  background: rgba(0,245,212,.2); border-color: var(--neon-cyan); color: var(--neon-cyan);
-  pointer-events: none;
-}
-.scene-nav-icon { font-size: 16px; }
-.scene-nav-name { font-size: 12px; }
 
 /* ===== SCENE EDGE ARROWS (corner-positioned) ===== */
 .scene-edge-arrow {
@@ -1044,7 +972,7 @@ body.has-topbar .screen { padding-top: 56px; }
 }
 
 /* ===== SHOP ===== */
-#section-shop { max-width: 750px; margin: 0 auto; }
+#section-shop { width: 100%; max-width: 750px; margin: 0 auto; }
 
 /* Top-level group tabs (补给中心 / 时尚前线) */
 .shop-top-tabs {
@@ -1357,9 +1285,6 @@ input:checked + .toggle-slider:before {
   font-size: 0.7rem; padding: 2px 5px; border-radius: 4px; font-weight: bold;
 }
 
-/* Shop Tabs */
-.shop-tabs-nav { margin-bottom: 20px; }
-
 /* Multi-layer Avatar Parts */
 .player-img-wrapper { position: relative; }
 .player-part {
@@ -1666,22 +1591,12 @@ input:checked + .toggle-slider:before {
   border-radius: 8px;
 }
 
-/* ===== EXP BAR IN PET DETAIL ===== */
-.pet-detail-exp-bar {
-  margin-top: 8px;
-}
-.pet-detail-exp-bar .stat-label { color: var(--exp-blue); }
-.pet-detail-exp-bar .stat-bar-fill { background: linear-gradient(90deg, #2563eb, var(--exp-blue)); }
-
 /* ===== HEAL CENTER ANIMATION ===== */
 .heal-icon.healing { animation: heal-spin 1s ease-in-out; }
 @keyframes heal-spin {
   0% { transform: rotate(0) scale(1); }
   50% { transform: rotate(180deg) scale(1.3); filter: brightness(1.5); }
   100% { transform: rotate(360deg) scale(1); }
-}
-.heal-particles {
-  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
 }
 .heal-particle {
   position: absolute; font-size: 20px;
@@ -1691,27 +1606,6 @@ input:checked + .toggle-slider:before {
   0% { opacity: 1; transform: translateY(0) scale(1); }
   100% { opacity: 0; transform: translateY(-100px) scale(0.3); }
 }
-
-/* ===== BATTLE END RESULT ===== */
-.battle-result-overlay {
-  position: fixed; inset: 0; z-index: 150;
-  display: none; align-items: center; justify-content: center;
-  background: rgba(0,0,0,.8); backdrop-filter: blur(4px);
-}
-.battle-result-overlay.active { display: flex; }
-.battle-result-card {
-  text-align: center; padding: 32px; border-radius: var(--radius);
-  background: var(--bg-card); border: 1px solid var(--glass-border);
-  max-width: 400px; width: 90%;
-  animation: result-pop .5s cubic-bezier(.2,.8,.2,1);
-}
-@keyframes result-pop {
-  0% { transform: scale(0.5) translateY(30px); opacity: 0; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
-}
-.battle-result-icon { font-size: 64px; margin-bottom: 12px; }
-.battle-result-title { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
-.battle-result-rewards { font-size: 15px; color: var(--text-secondary); line-height: 1.8; }
 
 /* ===== SCENE CHAT BUBBLE ===== */
 .chat-bubble {
@@ -1768,75 +1662,6 @@ input:checked + .toggle-slider:before {
   border-color: rgba(0,0,0,0.7) transparent transparent transparent;
 }
 
-
-/* ===== QUEST TRACKER ===== */
-.quest-tracker-container {
-  position: fixed;
-  top: 80px;
-  right: 20px;
-  width: 250px;
-  padding: 12px;
-  z-index: 50;
-  pointer-events: auto;
-  background: rgba(0,0,0,0.6);
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  backdrop-filter: blur(4px);
-  transition: width 0.3s, background 0.3s;
-}
-.quest-tracker-container.collapsed {
-  width: auto;
-  min-width: 80px;
-  background: rgba(0,0,0,0.3);
-}
-.quest-tracker-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 4px;
-}
-.quest-tracker-container.collapsed .quest-tracker-header {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-.quest-tracker-title {
-  font-size: 13px;
-  color: var(--neon-cyan);
-  margin-bottom: 0;
-}
-.quest-tracker-container.collapsed .quest-tracker-title {
-  display: none;
-}
-.quest-tracker-toggle {
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  cursor: pointer;
-  font-size: 12px;
-  padding: 0 4px;
-}
-.quest-tracker-toggle:hover {
-  color: var(--neon-cyan);
-}
-.quest-tracker-content {
-  margin-top: 8px;
-}
-.quest-tracker-container.collapsed .quest-tracker-content {
-  display: none;
-}
-.quest-tracker-item {
-  font-size: 12px;
-  color: var(--text-primary);
-  margin-bottom: 6px;
-  line-height: 1.4;
-  text-shadow: 0 1px 2px #000;
-}
-.quest-tracker-progress {
-  color: var(--neon-blue);
-  font-weight: 700;
-}
-
 /* ===== DIALOGUE SYSTEM ===== */
 .dialogue-overlay {
   position: fixed;
@@ -1854,7 +1679,9 @@ input:checked + .toggle-slider:before {
 .dialogue-box {
   width: 90%;
   max-width: 800px;
-  height: 160px;
+  min-height: 160px;
+  max-height: 50vh;
+  overflow-y: auto;
   display: flex;
   position: relative;
   border: 2px solid var(--glass-border);
@@ -2066,62 +1893,214 @@ input:checked + .toggle-slider:before {
   filter: drop-shadow(0 0 20px rgba(0,255,255,0.5));
 }
 
-/* === Cinematic Storyline Effects === */
+/* ===== MOBILE OVERRIDES (kept last so they win) ===== */
+@media (max-width: 768px) {
+  :root { --topbar-h: 108px; }
 
-/* Screen Shake Effect */
-@keyframes screen-shake {
-  0% { transform: translate(1px, 1px) rotate(0deg); }
-  10% { transform: translate(-1px, -2px) rotate(-1deg); }
-  20% { transform: translate(-3px, 0px) rotate(1deg); }
-  30% { transform: translate(3px, 2px) rotate(0deg); }
-  40% { transform: translate(1px, -1px) rotate(1deg); }
-  50% { transform: translate(-1px, 2px) rotate(-1deg); }
-  60% { transform: translate(-3px, 1px) rotate(0deg); }
-  70% { transform: translate(3px, 1px) rotate(-1deg); }
-  80% { transform: translate(-1px, -1px) rotate(1deg); }
-  90% { transform: translate(1px, 2px) rotate(0deg); }
-  100% { transform: translate(1px, -2px) rotate(-1deg); }
+  /* Top bar: two rows on phones (account row + scrollable nav row) */
+  .top-bar {
+    height: auto; flex-wrap: wrap; align-items: center;
+    gap: 2px 8px; padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+  }
+  .hub-user-info { width: 100%; min-width: 0; gap: 8px; }
+  .hub-username { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+  .hub-money { flex-shrink: 0; font-size: 14px; white-space: nowrap; }
+  #btn-recharge { flex-shrink: 0; margin-left: 0 !important; white-space: nowrap; }
+  .btn-logout { flex-shrink: 0; padding: 4px 8px; }
+  .hub-nav { flex: 0 0 100%; width: 100%; justify-content: flex-start; overflow-x: auto; padding: 2px 0; gap: 2px; }
+  .hub-nav-btn { min-width: 54px; padding: 6px 8px; font-size: 11px; flex-shrink: 0; }
+  .hub-nav-btn .nav-svg-icon { margin-right: 0; }
+  .btn-return-scene { flex-shrink: 0; padding: 6px 10px; font-size: 11px; }
+
+  /* Hub sections */
+  .hub-section { padding: 12px 10px calc(84px + env(safe-area-inset-bottom)); }
+  .hub-section.active { display: block; }
+  .section-title { font-size: 19px; }
+  .section-subtitle { font-size: 12px; margin-bottom: 16px; }
+  #section-shop { max-width: none; margin: 0; }
+
+  /* Auth & starter */
+  .game-logo { font-size: 40px; letter-spacing: 4px; }
+  .logo-wrapper { margin-bottom: 18px; }
+  .logo-glow { width: 140px; height: 140px; }
+  .auth-container { width: 100%; padding: 0 10px; }
+  .auth-card { padding: 24px 16px; margin: 0; }
+  .auth-tab { padding: 10px 6px; font-size: 14px; }
+  .cyber-input input { font-size: 16px; padding: 12px 14px; }
+  .starter-container { padding: 12px; }
+  .starter-grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 18px; }
+  .starter-card { padding: 14px; }
+  .starter-card .pet-sprite-container { width: 80px; height: 80px; margin-bottom: 8px; }
+  .starter-card .pet-name { font-size: 17px; }
+
+  /* Planets */
+  .planet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; padding-top: 16px; align-items: stretch; }
+  .planet-model { width: 120px; height: 120px; }
+  .planet-info { max-width: 100%; padding: 8px 10px; }
+  .planet-name { font-size: 15px; letter-spacing: 0; }
+  .planet-desc { font-size: 11px; margin-bottom: 6px; }
+  .planet-req { font-size: 10px; }
+  #planets-title { font-size: 20px; }
+  #planet-detail-back { top: calc(var(--topbar-h) + 8px); left: 10px; }
+  .planet-detail-container { width: 100%; padding: 0 10px; }
+  .scene-select-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  .scene-card { padding: 14px; }
+
+  /* Scene */
+  .scene-info-bar { padding: 8px 10px; gap: 8px; }
+  .scene-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scene-timer { font-size: 12px; flex-shrink: 0; }
+  .scene-viewport { margin: 6px; min-height: 280px; border-radius: 12px; }
+  .scene-hint { font-size: 11px; padding: 6px; }
+  .scene-nav-bar { padding: 4px 6px; margin: 0 6px; }
+  .scene-edge-arrow { padding: 4px 8px; gap: 4px; max-width: 46%; }
+  .edge-arrow-icon { font-size: 18px; }
+  .edge-arrow-hint { display: none; }
+  .edge-arrow-label { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  .scene-pet-label { font-size: 10px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Battle */
+  .battle-scene { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
+  #battle-weather-indicator, #pvp-weather-indicator {
+    top: 8px !important; left: 10px !important; right: auto !important;
+    transform: none !important; font-size: 14px !important;
+    padding: 2px 8px; background: rgba(0,0,0,.45); border-radius: 8px;
+  }
+  .enemy-side { padding-right: 10px; }
+  .player-side { padding-left: 10px; }
+  .battle-pet-sprite { width: 100px; height: 100px; margin: 6px 0; }
+  .battle-pet-info { font-size: 12px; gap: 4px; flex-wrap: wrap; }
+  .battle-pet-name { font-size: 15px; }
+  .hp-bar-container, .exp-bar-container { width: min(200px, 52vw); }
+  .battle-log { padding: 8px 10px; font-size: 12px; max-height: 76px; min-height: 48px; margin: 4px 0; }
+  .battle-actions { padding: 4px 0; }
+  .skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+  .skill-btn { padding: 8px; font-size: 13px; }
+  .action-buttons { gap: 6px; }
+  .action-buttons .btn { flex: 1; padding: 8px 10px; }
+
+  /* Chat */
+  .chat-float-toggle { bottom: calc(16px + env(safe-area-inset-bottom)); right: 12px; width: 48px; height: 48px; font-size: 22px; }
+  .chat-float-panel {
+    bottom: calc(72px + env(safe-area-inset-bottom)); right: 8px; left: 8px; width: auto;
+    max-height: 50dvh; height: 45dvh;
+  }
+  .chat-input-bar input { font-size: 16px; }
+
+  /* Team / Pokedex */
+  .pet-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .pet-card { padding: 10px 8px; }
+  .pet-card .pet-sprite-container { width: 64px; height: 64px; }
+  .team-subsection { margin-bottom: 20px; }
+  .team-subsection h3 { font-size: 14px; margin-bottom: 10px; }
+  .pet-search-bar { flex-wrap: wrap; gap: 8px; }
+  .pet-search-bar .pet-search-input { flex: 1 1 100%; }
+  .pet-filter-select { flex: 1 1 calc(50% - 4px); min-width: 0; max-width: none; padding: 8px 10px; font-size: 13px; }
+  .pet-overview-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .pet-stat-card { padding: 10px; }
+  .pet-stat-value { font-size: 22px; }
+  .pokedex-tabs { overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; }
+  .pokedex-tabs::-webkit-scrollbar { display: none; }
+  .pokedex-tab { padding: 8px 14px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+  .pokedex-search-bar { padding: 0; }
+  #pokedex-search-wrapper { padding: 0 !important; gap: 8px !important; }
+  #pokedex-search-wrapper .pet-search-input { flex: 1 1 100% !important; min-width: 0 !important; }
+  #pokedex-search-wrapper .pet-filter-select { flex: 1 1 calc(33.333% - 6px); min-width: 0 !important; max-width: none !important; font-size: 12px; padding: 8px 6px; }
+  .dex-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+  .dex-card { padding: 10px 6px; }
+  .dex-card-sprite { width: 56px; height: 56px; }
+  .dex-detail-name { font-size: 22px; }
+  .dex-detail-sprite { width: 90px; height: 90px; }
+
+  /* Wardrobe */
+  .wardrobe-container { flex-direction: column; height: auto; gap: 12px; margin-top: 8px; }
+  .wardrobe-preview { min-height: 210px; padding: 8px; }
+  .wardrobe-avatar-preview { transform: scale(1.5); margin: 16px 0; }
+  .wardrobe-hint { margin-top: 10px; font-size: 12px; }
+  .wardrobe-inventory { overflow: visible; padding: 10px; }
+  .wardrobe-tabs { overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; }
+  .wardrobe-tabs .pokedex-tab { padding: 8px 12px; font-size: 13px; flex-shrink: 0; }
+  .wardrobe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow: visible; padding-right: 0; }
+  .wardrobe-item-card { padding: 8px 4px; }
+  .wardrobe-item-icon { font-size: 1.8rem; }
+
+  /* Shop */
+  .shop-top-tab { padding: 8px 6px; font-size: 12px; }
+  .shop-sub-tab { padding: 6px 10px; font-size: 12px; }
+  .shop-item-panel { max-height: none; overflow: visible; padding: 6px; }
+  .shop-item { padding: 8px; gap: 6px; }
+  .shop-item-icon { font-size: 22px; width: 32px; }
+  .shop-item-name { font-size: 13px; }
+  .shop-item-desc { font-size: 10px; }
+  .shop-buy-btn { min-width: 64px; font-size: 11px !important; padding: 5px 8px !important; }
+  .shop-item-owned { width: 44px; font-size: 10px; }
+
+  /* Social / quests / gacha / expedition */
+  .friends-actions { flex-wrap: wrap; }
+  .friends-actions input { flex: 1 1 100%; min-width: 0; }
+  .friends-actions .btn { width: 100%; }
+  #friends-list { grid-template-columns: 1fr !important; }
+  .achievement-grid { grid-template-columns: 1fr; }
+  .achievement-header { gap: 10px; padding: 10px; flex-wrap: wrap; }
+  .achievement-header .achievement-progress-text { font-size: 18px; }
+  .story-quest-card { flex-direction: column; align-items: stretch; gap: 8px; }
+  .quest-header { flex-wrap: wrap; }
+  .quest-header .quest-info { min-width: 0; }
+  .quest-card { padding: 12px; }
+  .quest-name { font-size: 15px; }
+  .quest-desc { font-size: 12px; }
+  .gacha-pools { grid-template-columns: 1fr; gap: 12px; }
+  .gacha-pool-card { padding: 16px; }
+  .gacha-pool-name { font-size: 18px; }
+  #expedition-duration-options { flex-direction: column; }
+  #expedition-duration-options .duration-btn { width: 100%; }
+  #expedition-pet-select-grid { grid-template-columns: 1fr !important; max-height: 35dvh !important; }
+  .pvp-container { max-width: 100%; gap: 12px !important; }
+  .pvp-container > div { min-width: 0 !important; width: 100%; flex: 1 1 100% !important; }
+  .online-players { padding: 14px; }
+  .player-list-item { padding: 10px 12px; }
+  .heal-center { padding: 28px 16px; width: 100%; }
+
+  /* Base */
+  .base-header { flex-direction: column; align-items: stretch !important; gap: 10px; margin-bottom: 12px !important; }
+  .base-header .section-subtitle { font-size: 12px; line-height: 1.5; }
+  .base-header .btn { align-self: flex-start; }
+  .base-layout { flex-direction: column !important; height: auto !important; gap: 10px !important; }
+  .base-room { height: 300px; flex: none !important; }
+  #base-sidebar { width: 100% !important; max-height: 220px; padding: 10px 12px !important; }
+  #base-sidebar[style*="width: 0px"] { display: none; }
+  #base-viewport { min-height: 300px; }
+
+  /* Dialogue */
+  .dialogue-overlay { padding: 0 8px calc(12px + env(safe-area-inset-bottom)); }
+  .dialogue-box { width: 100%; min-height: 140px; max-height: 55dvh; overflow-y: auto; }
+  .dialogue-avatar { width: 72px; height: 72px; margin: 8px 0 0 8px; flex-shrink: 0; }
+  .dialogue-content-area { padding: 10px 12px; }
+  .dialogue-name { font-size: 15px; margin-bottom: 4px; }
+  .dialogue-text { font-size: 14px; line-height: 1.5; }
+  .dialogue-actions .btn { width: 100%; }
+
+  /* Modals / overlays / toast */
+  .modal { padding: 8px; }
+  .modal .modal-content { width: 100%; max-width: 100%; padding: 20px 14px; max-height: 82dvh; }
+  .modal-actions { flex-wrap: wrap; }
+  .evolution-sprites { gap: 12px; }
+  .evolution-old, .evolution-new { width: 90px; height: 90px; }
+  .achievement-celebration-title { font-size: 24px; }
+  .achievement-celebration-icon { font-size: 56px; }
+  #toast-container { left: 10px; right: 10px; align-items: center; }
+  .toast { max-width: 100%; width: auto; padding: 10px 14px; font-size: 13px; }
+
+  /* Touch targets and iOS input zoom */
+  .btn, button { min-height: 44px; }
+  input, select, textarea { font-size: 16px !important; }
 }
 
-.shake-effect {
-  animation: screen-shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-}
-
-/* Lightning Flash Effect */
-@keyframes screen-flash {
-  0% { background-color: rgba(255,255,255,0); }
-  10% { background-color: rgba(255,255,255,1); }
-  20% { background-color: rgba(255,255,255,0); }
-  30% { background-color: rgba(255,255,255,0.8); }
-  100% { background-color: rgba(255,255,255,0); }
-}
-
-.flash-effect {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 9999;
-  pointer-events: none;
-  animation: screen-flash 0.8s ease-out forwards;
-}
-
-/* Dynamic Spawn Effect */
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(20px) translateX(-50%); }
-  to { opacity: 1; transform: translateY(0) translateX(-50%); }
-}
-
-.dynamic-spawn {
-  position: absolute;
-  left: 50%;
-  bottom: 20%;
-  transform: translateX(-50%);
-  max-width: 300px;
-  max-height: 300px;
-  object-fit: contain;
-  z-index: 500; /* above background, below UI */
-  animation: fade-in-up 1.5s ease-out forwards;
-  filter: drop-shadow(0 0 20px rgba(0,255,255,0.5));
+@media (max-width: 360px) {
+  .hub-user-info { gap: 5px; }
+  .hub-username { font-size: 13px; }
+  .btn-logout { padding: 4px 6px; }
+  .planet-model { width: 104px; height: 104px; }
+  .shop-top-tab { font-size: 11px; }
+  .skill-grid { grid-template-columns: 1fr; }
 }

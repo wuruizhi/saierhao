@@ -40,9 +40,16 @@ document.getElementById('planet-detail-back').addEventListener('click', () => {
 });
 
 // ===== SCENE EXPLORE =====
-async function enterScene3D(mapId, sceneIndex) {
+async function enterScene3D(mapId, sceneIndex, spawnPos) {
   currentMapId = mapId; currentSceneIndex = sceneIndex;
-  playerPos = { x: 50, y: 80 }; // Reset player position
+  playerPos = spawnPos ? { x: spawnPos.x, y: spawnPos.y } : { x: 50, y: 80 };
+  if (playerAvatar) {
+    playerAvatar.style.left = playerPos.x + '%';
+    playerAvatar.style.top = playerPos.y + '%';
+    playerAvatar.classList.remove('walking');
+    const sprite = playerAvatar.querySelector('.player-sprite');
+    if (sprite) sprite.style.transform = '';
+  }
   // Save return state so nav buttons can bring user back
   window._sceneReturn = { mapId, sceneIndex };
   document.getElementById('btn-return-scene').style.display = 'flex';
@@ -273,8 +280,12 @@ async function renderSceneNav(mapId, currentIdx) {
   document.querySelectorAll('.scene-edge-arrow, .scene-dots-bar').forEach(el => el.remove());
 
   try {
-    const { maps } = await API.getMaps();
-    const map = maps.find(m => m.id === mapId);
+    const { galaxies = [] } = await API.getMaps();
+    let map = null;
+    for (const g of galaxies) {
+      map = (g.planets || []).find(m => m.id === mapId);
+      if (map) break;
+    }
     if (!map || !map.scenes || map.scenes.length <= 1) return;
 
     const vp = document.getElementById('scene-viewport');
@@ -322,7 +333,7 @@ async function renderSceneNav(mapId, currentIdx) {
           if (_wanderInterval) { clearInterval(_wanderInterval); _wanderInterval = null; }
           if (playerMoveAnim) cancelAnimationFrame(playerMoveAnim);
           playerMoving = false;
-          enterScene3D(mapId, i);
+          (window.enterScene3D || enterScene3D)(mapId, i);
         });
         dot.addEventListener('touchstart', (e) => {
           e.stopPropagation(); e.preventDefault();
@@ -330,7 +341,7 @@ async function renderSceneNav(mapId, currentIdx) {
           if (_wanderInterval) { clearInterval(_wanderInterval); _wanderInterval = null; }
           if (playerMoveAnim) cancelAnimationFrame(playerMoveAnim);
           playerMoving = false;
-          enterScene3D(mapId, i);
+          (window.enterScene3D || enterScene3D)(mapId, i);
         }, { passive: false });
       }
       dotsBar.appendChild(dot);
@@ -356,7 +367,7 @@ function createEdgeArrow(vp, position, arrowIcon, scene, mapId, targetIdx) {
     if (_wanderInterval) { clearInterval(_wanderInterval); _wanderInterval = null; }
     if (playerMoveAnim) cancelAnimationFrame(playerMoveAnim);
     playerMoving = false;
-    enterScene3D(mapId, targetIdx);
+    (window.enterScene3D || enterScene3D)(mapId, targetIdx);
   });
   arrow.addEventListener('touchstart', (e) => {
     e.stopPropagation();
@@ -365,7 +376,7 @@ function createEdgeArrow(vp, position, arrowIcon, scene, mapId, targetIdx) {
     if (_wanderInterval) { clearInterval(_wanderInterval); _wanderInterval = null; }
     if (playerMoveAnim) cancelAnimationFrame(playerMoveAnim);
     playerMoving = false;
-    enterScene3D(mapId, targetIdx);
+    (window.enterScene3D || enterScene3D)(mapId, targetIdx);
   }, { passive: false });
 
   vp.appendChild(arrow);
@@ -548,11 +559,7 @@ async function interactWithNpc(npc) {
       if (stepDef && stepDef.type === 'npc_talk' && stepDef.targetId === npc.id) {
          let q = [];
          (stepDef.startDialogues || []).forEach(d => {
-           let spriteUrl = null;
-           if (d.avatar === 'player') spriteUrl = '/img/player.png?v=15';
-           else if (d.avatar && d.avatar.startsWith('npc_')) spriteUrl = `/img/npcs/${d.avatar}.png`;
-           else if (d.avatar && d.avatar.startsWith('boss_')) spriteUrl = `/img/pets/${d.avatar.split('_')[1]}.png`;
-           else if (d.avatar === 'rogers') spriteUrl = '/img/npcs/npc_engineer.png'; // Fallback
+           let spriteUrl = resolveAvatarUrl(d.avatar);
            q.push({
              name: d.character,
              text: d.text,
@@ -586,11 +593,7 @@ async function interactWithNpc(npc) {
                if (stepDef.endDialogues && stepDef.endDialogues.length > 0) {
                  let eq = [];
                  stepDef.endDialogues.forEach(d => {
-                   let spriteUrl = null;
-                   if (d.avatar === 'player') spriteUrl = '/img/player.png?v=15';
-                   else if (d.avatar && d.avatar.startsWith('npc_')) spriteUrl = `/img/npcs/${d.avatar}.png`;
-                   else if (d.avatar && d.avatar.startsWith('boss_')) spriteUrl = `/img/pets/${d.avatar.split('_')[1]}.png`;
-                   else if (d.avatar === 'rogers') spriteUrl = '/img/npcs/npc_engineer.png'; // Fallback
+                   let spriteUrl = resolveAvatarUrl(d.avatar);
                    eq.push({ name: d.character, text: d.text, spriteUrl: spriteUrl, action: d.action });
                  });
                  let eidx = 0;
@@ -771,7 +774,7 @@ function returnFromBattle() {
   if (window._battleSceneReturn) {
     const {mapId, sceneIndex} = window._battleSceneReturn;
     window._battleSceneReturn = null;
-    enterScene3D(mapId, sceneIndex);
+    (window.enterScene3D || enterScene3D)(mapId, sceneIndex);
     
     // Check if we need to auto-play a new quest step dialogue (e.g. after defeating a boss)
     setTimeout(() => {

@@ -80,6 +80,51 @@
       background: var(--neon-cyan);
       color: #000;
     }
+    .quest-tracker-toggle {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quest-tracker-toggle:hover { color: var(--neon-cyan); border-color: var(--neon-cyan); }
+    .quest-tracker-bar.collapsed .quest-tracker-desc,
+    .quest-tracker-bar.collapsed .quest-materials-tracker,
+    .quest-tracker-bar.collapsed .quest-tracker-actions { display: none; }
+    .quest-tracker-bar.collapsed .quest-tracker-content { min-width: 0; }
+    .quest-tracker-bar.collapsed .quest-tracker-tag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .quest-tracker-bar.collapsed .quest-tracker-tag > span { display: none; }
+    .quest-tracker-bar.collapsed .quest-tracker-tag::after { content: '📜 主线任务'; font-size: 12px; color: var(--neon-cyan); }
+    @media (max-width: 768px) {
+      .quest-tracker-bar {
+        top: auto;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: none;
+        transform: none;
+        padding: 8px 10px;
+        gap: 8px;
+        border-radius: 10px;
+        max-height: 60dvh;
+        overflow-y: auto;
+        animation: none;
+      }
+      .quest-tracker-bar.collapsed { left: 8px; right: auto; width: auto; max-width: calc(100vw - 72px); }
+      .quest-tracker-bar .quest-tracker-tag { font-size: 12px; min-width: 0; }
+      .quest-tracker-bar .quest-tracker-tag > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .quest-tracker-desc { font-size: 12px; }
+      .quest-tracker-actions { flex-wrap: wrap; }
+      .quest-tracker-actions .cyber-btn { padding: 6px 10px !important; font-size: 11px; }
+      .quest-materials-tracker { gap: 6px; font-size: 11px; }
+    }
 
     /* Scene Interactive Entities styling */
     .scene-quest-entity {
@@ -328,6 +373,7 @@
           <div id="quest-stage-desc" class="quest-tracker-desc">...</div>
           <div id="quest-materials-tracker" class="quest-materials-tracker"></div>
         </div>
+        <button class="quest-tracker-toggle" id="quest-tracker-toggle-btn" type="button">收起</button>
         <div class="quest-tracker-actions">
           <button class="btn btn-sm cyber-btn" id="btn-quest-contact-ramon">📞 联系雷蒙</button>
           <button class="btn btn-sm cyber-btn" id="btn-quest-contact-shawn">📞 联系肖恩</button>
@@ -335,6 +381,11 @@
       `;
 
       document.body.appendChild(bar);
+      if (window.innerWidth <= 768) {
+        bar.classList.add('collapsed');
+        const toggleBtn = document.getElementById('quest-tracker-toggle-btn');
+        if (toggleBtn) toggleBtn.textContent = '展开';
+      }
     },
 
     updateTrackerUI() {
@@ -382,8 +433,18 @@
       }
     },
 
-    setupHandlers() {
-      document.getElementById('btn-quest-contact-ramon').addEventListener('click', () => {
+  setupHandlers() {
+    const toggleBtn = document.getElementById('quest-tracker-toggle-btn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const bar = document.getElementById('quest-tracker-bar');
+        if (!bar) return;
+        const collapsed = bar.classList.toggle('collapsed');
+        toggleBtn.textContent = collapsed ? '展开' : '收起';
+      });
+    }
+    document.getElementById('btn-quest-contact-ramon').addEventListener('click', () => {
         this.talkToRamon();
       });
       document.getElementById('btn-quest-contact-shawn').addEventListener('click', () => {
@@ -396,7 +457,9 @@
         if (origShowScreen) origShowScreen(id);
         const tracker = document.getElementById('quest-tracker-bar');
         if (tracker) {
-          const show = (id === 'hub' || id === 'scene' || id === 'planet-detail');
+          const show = window.innerWidth <= 768
+            ? id === 'hub'
+            : (id === 'hub' || id === 'scene' || id === 'planet-detail');
           tracker.style.display = show ? 'flex' : 'none';
         }
       };

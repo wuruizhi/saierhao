@@ -65,7 +65,6 @@ const API = {
   getAchievements() { return this.request('GET', '/player/achievements'); },
   checkAchievements() { return this.request('POST', '/player/check-achievements'); },
   getDailyQuests() { return this.request('GET', '/player/daily-quests'); },
-  questProgress(questType) { return this.request('POST', '/player/quest-progress', { questType }); },
   claimQuestReward(questDbId) { return this.request('POST', '/player/claim-quest-reward', { questDbId }); },
   // Story Quests
   getStoryQuests() { return this.request('GET', '/quests/story'); },
@@ -94,7 +93,8 @@ const API = {
   getBasePets() { return this.request('GET', '/player/base/pets'); },
   toggleBasePet(petId, inBase) { return this.request('POST', '/player/base/pets/toggle', { petId, inBase }); },
   claimBaseExp() { return this.request('POST', '/player/base/claim-exp'); },
+  getCheckinStatus() { return this.request('GET', '/player/checkin-status'); },
+  checkin() { return this.request('POST', '/player/checkin'); },
   setFollowPet(petInstanceId) { return this.request('POST', '/player/follow-pet', { petInstanceId }); }
 };
 window.API = API;
-

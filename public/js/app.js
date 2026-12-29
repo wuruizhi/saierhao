@@ -15,12 +15,34 @@ var currentFollowPetInstanceId = null, currentFollowPetId = null;
 let SKILLS_MAP = {};
 function getSkillName(sid) { const s = SKILLS_MAP[sid]; return s ? s.name : `技能#${sid}`; }
 function getSkillDef(sid) { return SKILLS_MAP[sid] || null; }
-function formatMoney(m) { return m >= 90000000 ? '💰 ∞' : `💰 ${m}`; }
+function setHubMoney(m) {
+  const el = document.getElementById('hub-money');
+  if (!el) return;
+  el.innerHTML = `<img src="/img/icons/icon_money.svg" class="nav-svg-icon" style="width:16px;height:16px;vertical-align:middle;margin-right:4px;">${m >= 90000000 ? '∞' : m}`;
+}
 
 function escapeHtml(str) {
   const d = document.createElement('div');
   d.textContent = str;
   return d.innerHTML;
+}
+
+const AVATAR_FALLBACKS = {
+  npc_light_sage: 'npc_light_weaver',
+  npc_hazmat: 'npc_plague_doctor',
+  npc_void_mage: 'npc_void_walker',
+  boss_119: 'boss_115'
+};
+function resolveAvatarUrl(avatar) {
+  if (!avatar) return null;
+  if (avatar === 'player') return '/img/player.png?v=15';
+  if (avatar === 'rogers') return '/img/npcs/npc_engineer.png';
+  if (avatar.startsWith('npc_')) return `/img/npcs/${AVATAR_FALLBACKS[avatar] || avatar}.png`;
+  if (avatar.startsWith('boss_')) {
+    const petId = avatar.split('_')[1];
+    return `/img/pets/${petId === '119' ? '115' : petId}.png`;
+  }
+  return null;
 }
 
 // ===== STARS BACKGROUND =====
@@ -46,8 +68,27 @@ function showScreen(id){
   var showBar = gameScreens.includes(id);
   document.getElementById('top-bar').classList.toggle('visible', showBar);
   document.body.classList.toggle('has-topbar', showBar);
+  syncTopbarHeight();
+  const chatAllowed = ['hub','planet-detail','scene'].includes(id);
+  const chatToggle = document.getElementById('chat-float-toggle');
+  const chatPanel = document.getElementById('chat-float-panel');
+  if (chatToggle) chatToggle.style.display = chatAllowed ? '' : 'none';
+  if (!chatAllowed && chatPanel) chatPanel.classList.remove('open');
 }
-function showSection(id){ document.querySelectorAll('.hub-section').forEach(s=>s.classList.remove('active')); document.getElementById('section-'+id).classList.add('active'); document.querySelectorAll('.hub-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.section===id)); }
+function syncTopbarHeight(){
+  const bar = document.getElementById('top-bar');
+  if (bar && bar.classList.contains('visible')) {
+    document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+  }
+}
+addEventListener('resize', syncTopbarHeight);
+function showSection(id){
+  const target = document.getElementById('section-'+id);
+  if (!target) return;
+  document.querySelectorAll('.hub-section').forEach(s=>s.classList.remove('active'));
+  target.classList.add('active');
+  document.querySelectorAll('.hub-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.section===id));
+}
 function toast(msg,type='success'){ const t=document.createElement('div'); t.className=`toast ${type}`; t.textContent=msg; document.getElementById('toast-container').appendChild(t); setTimeout(()=>t.remove(),3000); }
 
 // ===== AUTH =====
@@ -158,7 +199,7 @@ async function loadGame(){
     } catch(e) { console.error('Failed to load skills:', e); }
 
     document.getElementById('hub-username').textContent = data.player.user_id ? `训练师` : '';
-    document.getElementById('hub-money').textContent = formatMoney(data.player.money);
+    setHubMoney(data.player.money);
     if(data.player.starter_pet_id === 0){ showStarterScreen(); }
     else { await loadHub(data); }
   } catch(err){ showScreen('auth'); API.clearToken(); }
@@ -202,7 +243,7 @@ async function loadHub(data){
   currentUsername = me.username;
   currentEquips = data.player.equips || {};
   document.getElementById('hub-username').textContent = me.username;
-  document.getElementById('hub-money').textContent = formatMoney(data.player.money);
+  setHubMoney(data.player.money);
   if (document.getElementById('my-elo-rating')) {
     document.getElementById('my-elo-rating').textContent = `积分: ${data.player.elo_rating || 1000}`;
   }
@@ -220,9 +261,8 @@ async function loadHub(data){
   }
 
   // Bind hub navigation
-  document.querySelectorAll('.hub-nav-btn').forEach(btn => {
-    btn.onclick = null; // clear old listeners
-    btn.addEventListener('click', () => {
+  document.querySelectorAll('.hub-nav-btn[data-section]').forEach(btn => {
+    btn.onclick = () => {
       showScreen('hub');
       showSection(btn.dataset.section);
       if(btn.dataset.section === 'team'){ refreshTeam(); if(window.loadEssences) loadEssences(); }
@@ -235,7 +275,7 @@ async function loadHub(data){
       if(btn.dataset.section === 'gacha') loadGacha();
       if(btn.dataset.section === 'expedition') loadExpeditions();
       if(btn.dataset.section === 'base') loadBase();
-    });
+    };
   });
 
   loadTeam(data);
@@ -560,7 +600,7 @@ async function releasePet(id) {
     refreshTeam();
     // Update money display
     const profile = await API.profile();
-    document.getElementById('hub-money').textContent = formatMoney(profile.player.money);
+    setHubMoney(profile.player.money);
   } catch (err) { toast(err.message, 'error'); }
 }
 window.releasePet = releasePet;
@@ -772,11 +812,7 @@ async function checkAndPlayPlanetDialogue(mapId, step) {
     // Play dialogue sequence
     let q = [];
     dialogues.forEach(d => {
-      let spriteUrl = null;
-      if (d.avatar === 'player') spriteUrl = '/img/player.png?v=15';
-      else if (d.avatar && d.avatar.startsWith('npc_')) spriteUrl = `/img/npcs/${d.avatar}.png`;
-      else if (d.avatar && d.avatar.startsWith('boss_')) spriteUrl = `/img/pets/${d.avatar.split('_')[1]}.png`;
-      else if (d.avatar === 'rogers') spriteUrl = '/img/npcs/npc_engineer.png'; // Fallback
+      let spriteUrl = resolveAvatarUrl(d.avatar);
       
       q.push({
         name: d.character,
@@ -844,17 +880,6 @@ async function enterScene(mapId, sceneIndex) {
   } catch(err) { toast(err.message,'error'); }
 }
 
-// Legacy
-async function startExplore(mapId){
-  try {
-    const data = await API.explore(mapId, 0);
-    currentBattleId = data.battleId;
-    showScreen('battle');
-    document.getElementById('btn-capture').style.display = '';
-    setupBattle(data.playerPet, data.wildPet);
-  } catch(err){ toast(err.message,'error'); }
-}
-
 // ===== SHOP =====
 function renderIconHtml(icon) {
   if (icon && icon.startsWith('/img/')) {
@@ -897,7 +922,7 @@ function getShopItems(group, subKey) {
 async function loadShop() {
   try {
     shopDataCache = await API.shopList();
-    document.getElementById('hub-money').textContent = formatMoney(shopDataCache.playerMoney);
+    setHubMoney(shopDataCache.playerMoney);
     renderShopTabs();
     renderShopItems();
   } catch(err) { toast(err.message, 'error'); }
@@ -1012,7 +1037,7 @@ function renderShopItems() {
       if (confirm(`花费 ${item.price}💰 购买 ${item.name} 吗？`)) {
         try {
           const res = await API.shopBuy(item.id, 1);
-          document.getElementById('hub-money').textContent = formatMoney(res.playerMoney);
+          setHubMoney(res.playerMoney);
           if (shopDataCache) {
             shopDataCache.playerMoney = res.playerMoney;
             shopDataCache.inventory[item.id] = res.newQuantity;
@@ -1383,11 +1408,7 @@ async function doBattleAction(skillId){
         if (r.storyEndDialogues && r.storyEndDialogues.length > 0) {
           let eq = [];
           r.storyEndDialogues.forEach(d => {
-            let spriteUrl = null;
-            if (d.avatar === 'player') spriteUrl = '/img/player.png?v=15';
-            else if (d.avatar && d.avatar.startsWith('npc_')) spriteUrl = `/img/npcs/${d.avatar}.png`;
-            else if (d.avatar && d.avatar.startsWith('boss_')) spriteUrl = `/img/pets/${d.avatar.split('_')[1]}.png`;
-            else if (d.avatar === 'rogers') spriteUrl = '/img/npcs/npc_engineer.png';
+            let spriteUrl = resolveAvatarUrl(d.avatar);
             eq.push({ name: d.character, text: d.text, spriteUrl: spriteUrl, action: d.action });
           });
           let eidx = 0;
@@ -2229,8 +2250,6 @@ async function loadDailyQuests() {
     if (!list) return;
     list.innerHTML = '';
     let hasClaimable = false;
-    window._trackerData = window._trackerData || { story: null, dailies: [] };
-    window._trackerData.dailies = res.quests;
     res.quests.forEach(q => {
       const done = q.progress >= q.target;
       const claimed = !!q.reward_claimed;
@@ -2255,7 +2274,7 @@ async function loadDailyQuests() {
           try {
             const r = await API.claimQuestReward(q.id);
             toast(r.message);
-            document.getElementById('hub-money').textContent = formatMoney(r.playerMoney);
+            setHubMoney(r.playerMoney);
             loadDailyQuests();
           } catch(e) { toast(e.message, 'error'); }
         });
@@ -2265,7 +2284,6 @@ async function loadDailyQuests() {
     // Red dot
     const dot = document.getElementById('quest-red-dot');
     if (dot) dot.style.display = hasClaimable ? 'block' : 'none';
-    if (window.renderQuestTracker) window.renderQuestTracker();
   } catch(e) { toast(e.message, 'error'); }
 }
 
@@ -2277,13 +2295,9 @@ async function loadStoryQuests() {
     if (!list) return;
     list.innerHTML = '';
     
-    window._trackerData = window._trackerData || { stories: [], dailies: [] };
-    window._trackerData.stories = [];
 
     if (!res.quests || res.quests.length === 0) {
       list.innerHTML = '<p style="color:var(--text-dim);padding:20px;text-align:center;">暂无主线剧情，去各大星球探索吧！</p>';
-      const tracker = document.getElementById('quest-tracker-container');
-      if (tracker) tracker.style.display = 'none';
       return;
     }
 
@@ -2330,18 +2344,6 @@ async function loadStoryQuests() {
           </div>
         `;
 
-        window._trackerData.stories.push({
-          id: q.id,
-          planet_id: q.planet_id,
-          quest_step: q.quest_step,
-          title: `${pData.planetName} - 剧情任务`,
-          desc: stepDef ? stepDef.description : '正在探索...',
-          progress: progressText,
-          planetId: q.planet_id,
-          sceneIndex: q.targetSceneIndex || 0,
-          targetType: targetType,
-          targetId: targetId
-        });
       }
 
       card.innerHTML = `
@@ -2379,7 +2381,6 @@ async function loadStoryQuests() {
       list.appendChild(card);
     });
 
-    if (window.renderQuestTracker) window.renderQuestTracker();
   } catch(e) { console.error('Failed to load story quests:', e); }
 }
 
@@ -2392,68 +2393,6 @@ window.navigateQuest = function(planetId, sceneIndex, targetType, targetId) {
     window._questNavigationTarget = null;
   }
   enterScene(planetId, sceneIndex);
-};
-
-window.renderQuestTracker = function() {
-  const container = document.getElementById('quest-tracker-container');
-  const listEl = document.getElementById('quest-tracker-list');
-  const filter = document.getElementById('quest-tracker-filter')?.value || 'all';
-  if (!container || !listEl) return;
-  
-  let html = '';
-  const data = window._trackerData || { stories: [], dailies: [] };
-  
-  if ((filter === 'all' || filter === 'story') && data.stories && data.stories.length > 0) {
-    data.stories.forEach(story => {
-      html += `
-        <div class="quest-tracker-item" style="position:relative; padding-right:32px;">
-          <div style="cursor:pointer;" onclick="window.navigateQuest('${story.planetId}', ${story.sceneIndex}, '${story.targetType}', '${story.targetId}')">
-            <div style="font-weight:bold;color:var(--neon-blue);font-size:13px;margin-bottom:2px;">[主线] ${story.title}</div>
-            <div style="color:var(--text-secondary);font-size:12px;word-break:break-all;">${story.desc}</div>
-            <div style="color:var(--neon-cyan);font-size:12px;margin-top:2px;">${story.progress}</div>
-          </div>
-          <button class="quest-tracker-abandon-btn" data-pid="${story.planetId}" title="放弃任务" style="position:absolute; right:8px; top:8px; background:transparent; border:none; color:var(--text-dim); cursor:pointer; font-size:12px; padding:2px;">❌</button>
-        </div>
-      `;
-    });
-  }
-  
-  if ((filter === 'all' || filter === 'daily') && data.dailies && data.dailies.length > 0) {
-    const activeDailies = data.dailies.filter(q => !q.reward_claimed).slice(0, 3);
-    activeDailies.forEach(q => {
-      const done = q.progress >= q.target;
-      html += `
-        <div class="quest-tracker-item">
-          <div style="font-weight:bold;color:var(--exp-blue);font-size:13px;margin-bottom:2px;">[日常] ${q.name}</div>
-          <div style="color:${done ? 'var(--hp-green)' : 'var(--text-secondary)'};font-size:12px;">进度: ${q.progress}/${q.target} ${done ? '(可领取)' : ''}</div>
-        </div>
-      `;
-    });
-  }
-  
-  if (html) {
-    container.style.display = 'block';
-    listEl.innerHTML = html;
-    
-    // Bind abandon button listeners
-    listEl.querySelectorAll('.quest-tracker-abandon-btn').forEach(btn => {
-      btn.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const pid = btn.dataset.pid;
-        if (confirm('确定要放弃该主线任务吗？放弃后进度将重置，您需要重新进入本星球接受任务。')) {
-          try {
-            await API.abandonStoryQuest(pid);
-            toast('任务已放弃');
-            loadStoryQuests();
-          } catch (err) {
-            toast(err.message, 'error');
-          }
-        }
-      });
-    });
-  } else {
-    container.style.display = 'none';
-  }
 };
 
 window.loadStoryQuests = loadStoryQuests;
@@ -2493,7 +2432,7 @@ function clearDialogueEffects() {
 }
 
 function handleDialogueAction(action) {
-  if (!action) return;
+  if (!action || typeof action !== 'string') return;
   
   if (action === 'shake') {
     const container = document.getElementById('app-container');
@@ -2514,13 +2453,13 @@ function handleDialogueAction(action) {
     const spawn = document.createElement('img');
     spawn.src = `/img/npcs/${npcId}.png`;
     spawn.className = 'dynamic-spawn';
-    document.getElementById('scene-view').appendChild(spawn);
+    (document.getElementById('scene-viewport') || document.body).appendChild(spawn);
   } else if (action.startsWith('spawn_pet:')) {
     const petId = action.split(':')[1];
     const spawn = document.createElement('img');
     spawn.src = `/img/pets/${petId}.png`;
     spawn.className = 'dynamic-spawn';
-    document.getElementById('scene-view').appendChild(spawn);
+    (document.getElementById('scene-viewport') || document.body).appendChild(spawn);
   }
 }
 
@@ -2533,16 +2472,25 @@ function showDialogue(name, text, spriteUrl, callback, action) {
 
 let _dialogueAdvanceHandler = null;
 
+function _detachDialogueAdvance() {
+  const overlay = document.getElementById('dialogue-overlay');
+  if (overlay && _dialogueAdvanceHandler) {
+    overlay.removeEventListener('click', _dialogueAdvanceHandler);
+    overlay.removeEventListener('touchend', _dialogueAdvanceHandler);
+  }
+  _dialogueAdvanceHandler = null;
+}
+
 function clearDialogue() {
   dialogueQueue = [];
   isDialoguePlaying = false;
   const overlay = document.getElementById('dialogue-overlay');
   if (overlay) overlay.classList.remove('active');
-  if (_dialogueAdvanceHandler) {
-    overlay.removeEventListener('click', _dialogueAdvanceHandler);
-    overlay.removeEventListener('touchend', _dialogueAdvanceHandler);
-    _dialogueAdvanceHandler = null;
-  }
+  _detachDialogueAdvance();
+  const actionsEl = document.getElementById('dialogue-actions');
+  if (actionsEl) actionsEl.innerHTML = '';
+  const hintEl = document.querySelector('.dialogue-hint');
+  if (hintEl) hintEl.style.display = '';
   clearDialogueEffects();
 }
 window.clearDialogue = clearDialogue;
@@ -2551,15 +2499,15 @@ function playNextDialogue() {
   const overlay = document.getElementById('dialogue-overlay');
   
   // Clean up previous handler if any
-  if (_dialogueAdvanceHandler) {
-    overlay.removeEventListener('click', _dialogueAdvanceHandler);
-    overlay.removeEventListener('touchend', _dialogueAdvanceHandler);
-    _dialogueAdvanceHandler = null;
-  }
+  _detachDialogueAdvance();
   
   if (dialogueQueue.length === 0) {
     overlay.classList.remove('active');
     isDialoguePlaying = false;
+    const actionsEl = document.getElementById('dialogue-actions');
+    if (actionsEl) actionsEl.innerHTML = '';
+    const hintEl = document.querySelector('.dialogue-hint');
+    if (hintEl) hintEl.style.display = '';
     clearDialogueEffects();
     return;
   }
@@ -2574,8 +2522,31 @@ function playNextDialogue() {
   nameEl.textContent = dialog.name;
   textEl.innerHTML = dialog.text;
   
-  if (dialog.action) {
+  const actionsEl = document.getElementById('dialogue-actions');
+  const hintEl = document.querySelector('.dialogue-hint');
+  const choices = Array.isArray(dialog.action) ? dialog.action : null;
+  if (actionsEl) actionsEl.innerHTML = '';
+  if (hintEl) hintEl.style.display = choices && choices.length ? 'none' : '';
+
+  if (typeof dialog.action === 'string') {
     handleDialogueAction(dialog.action);
+  }
+  if (choices && choices.length && actionsEl) {
+    choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-primary btn-sm';
+      btn.textContent = choice.text;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        _detachDialogueAdvance();
+        actionsEl.innerHTML = '';
+        if (choice.cb) choice.cb();
+        if (dialog.callback) dialog.callback();
+        playNextDialogue();
+      });
+      actionsEl.appendChild(btn);
+    });
   }
   
   // Set avatar with fallback
@@ -2589,6 +2560,8 @@ function playNextDialogue() {
   }
   
   overlay.classList.add('active');
+
+  if (choices && choices.length) return;
   
   // Click/touch to advance
   _dialogueAdvanceHandler = (e) => {
@@ -2673,7 +2646,7 @@ async function pullGacha(poolKey) {
   }
   try {
     const res = await API.pullGacha(poolKey);
-    document.getElementById('hub-money').textContent = formatMoney(res.playerMoney);
+    setHubMoney(res.playerMoney);
     // Wait for animation
     await new Promise(r => setTimeout(r, 1800));
     if (overlay) overlay.classList.remove('active');
@@ -2753,13 +2726,6 @@ if (origHealBtn) {
   });
 }
 
-// Check achievements periodically after battles
-const _origDoBattleAction = doBattleAction;
-// Expose for quest tracking
-window.trackQuestProgress = async function(type) {
-  // Now handled by server
-};
-
 // ===== RECHARGE / REDEEM =====
 const btnRecharge = document.getElementById('btn-recharge');
 const modalRecharge = document.getElementById('modal-recharge');
@@ -2788,7 +2754,7 @@ if (btnSubmitRecharge && inputRecharge) {
       // Update money UI immediately
       const me = await API.profile();
       if (me && me.player) {
-        document.getElementById('hub-money').textContent = formatMoney(me.player.money);
+        setHubMoney(me.player.money);
       }
       
       // Reload bag if we are on the bag tab
@@ -2868,7 +2834,7 @@ window.claimExpedition = async function(id) {
     
     const me = await API.profile();
     if (me && me.player) {
-      document.getElementById('hub-money').textContent = formatMoney(me.player.money);
+      setHubMoney(me.player.money);
     }
   } catch (err) {
     toast(err.message, 'error');
@@ -3034,7 +3000,7 @@ document.getElementById('btn-create-guild')?.addEventListener('click', async () 
     // Update money UI immediately
     const me = await API.profile();
     if (me && me.player) {
-      document.getElementById('hub-money').textContent = formatMoney(me.player.money);
+      setHubMoney(me.player.money);
     }
   } catch(e) { toast(e.message, 'error'); }
 });
@@ -3064,7 +3030,7 @@ document.getElementById('btn-guild-donate')?.addEventListener('click', async () 
     // Update money UI immediately
     const me = await API.profile();
     if (me && me.player) {
-      document.getElementById('hub-money').textContent = formatMoney(me.player.money);
+      setHubMoney(me.player.money);
     }
   } catch(e) { toast(e.message, 'error'); }
 });
@@ -3319,26 +3285,58 @@ function renderBaseInventory() {
 }
 
 let activeDragItem = null;
-let dragStartX, dragStartY, dragInitialX, dragInitialY;
+let dragStartX, dragStartY, dragInitialX, dragInitialY, dragDownTime = 0, dragMoved = false;
+let lastFurnitureTap = null, lastFurnitureTapTime = 0;
 
-window.addEventListener('mousemove', e => {
+function finishFurnitureDrag(e) {
+  if (!activeDragItem) return;
+  const { item, el } = activeDragItem;
+  const elapsed = Date.now() - dragDownTime;
+  if (!dragMoved) {
+    if (elapsed >= 600) {
+      if (confirm('收起这个家具吗？')) {
+        item.placed = false;
+        activeDragItem = null;
+        renderBaseInventory();
+        renderBaseViewport();
+        return;
+      }
+    } else if (lastFurnitureTap === item && Date.now() - lastFurnitureTapTime < 340) {
+      item.rotation = (item.rotation + 90) % 360;
+      el.style.transform = `rotate(${item.rotation}deg)`;
+      lastFurnitureTap = null;
+    } else {
+      lastFurnitureTap = item;
+      lastFurnitureTapTime = Date.now();
+    }
+  }
+  el.style.zIndex = '';
+  el.style.cursor = 'move';
+  activeDragItem = null;
+}
+
+window.addEventListener('pointermove', e => {
   if(!activeDragItem) return;
-  activeDragItem.item.x = dragInitialX + (e.clientX - dragStartX);
-  activeDragItem.item.y = dragInitialY + (e.clientY - dragStartY);
+  const dx = e.clientX - dragStartX;
+  const dy = e.clientY - dragStartY;
+  if (Math.abs(dx) > 5 || Math.abs(dy) > 5) dragMoved = true;
+  const vp = document.getElementById('base-viewport');
+  const maxX = (vp ? vp.clientWidth : 500) - 20;
+  const maxY = (vp ? vp.clientHeight : 300) - 20;
+  activeDragItem.item.x = Math.max(0, Math.min(maxX, dragInitialX + dx));
+  activeDragItem.item.y = Math.max(0, Math.min(maxY, dragInitialY + dy));
   activeDragItem.el.style.left = activeDragItem.item.x + 'px';
   activeDragItem.el.style.top = activeDragItem.item.y + 'px';
 });
 
-window.addEventListener('mouseup', () => {
-  if(activeDragItem) {
-    activeDragItem.el.style.zIndex = '';
-    activeDragItem = null;
-  }
-});
+window.addEventListener('pointerup', finishFurnitureDrag);
+window.addEventListener('pointercancel', finishFurnitureDrag);
 
 function renderBaseViewport() {
   const vp = document.getElementById('base-viewport');
   if(!vp) return;
+  const vpW = vp.clientWidth || 500;
+  const vpH = vp.clientHeight || 300;
   
   // Safely cleanup old dynamic elements instead of clearing innerHTML
   vp.querySelectorAll('.base-furniture, .base-pet, .player-avatar, .click-indicator').forEach(el => el.remove());
@@ -3354,6 +3352,9 @@ function renderBaseViewport() {
     moveBasePlayerTo(clampedX, clampedY);
   };
   
+  // Keep saved positions inside the current viewport (especially on phones)
+  basePlayerPos.x = Math.max(30, Math.min(vpW - 30, basePlayerPos.x));
+  basePlayerPos.y = Math.max(50, Math.min(vpH - 30, basePlayerPos.y));
   // Render player avatar
   createBasePlayerAvatar(vp);
   
@@ -3361,29 +3362,33 @@ function renderBaseViewport() {
   
   baseItems.filter(i => i.placed).forEach((item) => {
     const def = item.def || getDef(item.itemId);
+    item.x = Math.max(10, Math.min(vpW - 50, item.x));
+    item.y = Math.max(30, Math.min(vpH - 60, item.y));
     const el = document.createElement('div');
     el.className = 'base-furniture';
     el.style.cssText = `
       position: absolute; left: ${item.x}px; top: ${item.y}px;
       font-size: 48px; cursor: move; user-select: none;
+      touch-action: none;
       transform: rotate(${item.rotation}deg);
       transition: transform 0.2s;
     `;
     el.innerHTML = def.icon;
-    el.title = "拖拽移动，右键收起，双击旋转";
+    el.title = "拖拽移动，轻点两下旋转，长按收起";
     
-    el.addEventListener('mousedown', e => {
-      if(e.button !== 0) return; 
+    el.addEventListener('pointerdown', e => {
+      if(e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
       activeDragItem = { item, el };
+      dragDownTime = Date.now();
+      dragMoved = false;
       dragStartX = e.clientX; dragStartY = e.clientY;
       dragInitialX = item.x; dragInitialY = item.y;
       el.style.zIndex = 100;
-      e.stopPropagation();
-    });
-    
-    el.addEventListener('dblclick', () => {
-      item.rotation = (item.rotation + 90) % 360;
-      el.style.transform = `rotate(${item.rotation}deg)`;
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      }
     });
     
     el.addEventListener('contextmenu', e => {
@@ -3402,6 +3407,8 @@ function renderBaseViewport() {
   window.basePetIntervals = [];
 
   basePets.forEach(pet => {
+    pet.x = Math.max(10, Math.min(Math.max(10, vpW - 100), pet.x));
+    pet.y = Math.max(80, Math.min(Math.max(80, vpH - 110), pet.y));
     const el = document.createElement('div');
     el.className = 'base-pet';
     el.style.cssText = `
@@ -3417,8 +3424,8 @@ function renderBaseViewport() {
     // Roaming AI
     const interval = setInterval(() => {
       if(Math.random() > 0.4 && vp.contains(el)) {
-        pet.x = Math.max(20, Math.min(vp.clientWidth - 120, pet.x + (Math.random() - 0.5) * 200));
-        pet.y = Math.max(100, Math.min(vp.clientHeight - 150, pet.y + (Math.random() - 0.5) * 200));
+        pet.x = Math.max(10, Math.min(Math.max(10, vp.clientWidth - 100), pet.x + (Math.random() - 0.5) * 200));
+        pet.y = Math.max(80, Math.min(Math.max(80, vp.clientHeight - 110), pet.y + (Math.random() - 0.5) * 200));
         el.style.left = pet.x + 'px';
         el.style.top = pet.y + 'px';
         // Flip sprite direction based on movement
@@ -3444,30 +3451,14 @@ document.getElementById('btn-claim-base-exp')?.addEventListener('click', async (
     const res = await API.claimBaseExp();
     toast(res.message, 'success');
     if (res.expGain > 0) {
-      loadBasePets(); // Refresh levels
+      await loadBase(); // Refresh levels
     }
   } catch(e) { toast(e.message, 'error'); }
 });
 
-// ===== QUEST TRACKER TOGGLE =====
-const questTrackerToggle = document.getElementById('quest-tracker-toggle');
-if (questTrackerToggle) {
-  questTrackerToggle.addEventListener('click', () => {
-    const container = document.getElementById('quest-tracker-container');
-    container.classList.toggle('collapsed');
-    questTrackerToggle.textContent = container.classList.contains('collapsed') ? '展开' : '收起';
-  });
-}
-
-const questTrackerFilter = document.getElementById('quest-tracker-filter');
-if (questTrackerFilter) {
-  questTrackerFilter.addEventListener('change', () => {
-    if (window.renderQuestTracker) window.renderQuestTracker();
-  });
-}
 // ===== DAILY CHECK-IN =====
 document.getElementById('nav-checkin').addEventListener('click', () => {
-  apiCall('/api/player/checkin-status').then(res => {
+  API.getCheckinStatus().then(res => {
     document.getElementById('modal-checkin').classList.add('active');
     
     if (res.canCheckIn) {
@@ -3492,7 +3483,7 @@ document.getElementById('nav-checkin').addEventListener('click', () => {
       const isChecked = i <= (res.streak % 7) || (res.streak > 0 && res.streak % 7 === 0 && !res.canCheckIn);
       const isToday = res.canCheckIn && i === (res.streak % 7) + 1;
       
-      let borderCol = isChecked ? 'var(--neon-green)' : (isToday ? 'var(--neon-cyan)' : 'var(--border-color)');
+      let borderCol = isChecked ? 'var(--hp-green)' : (isToday ? 'var(--neon-cyan)' : 'var(--glass-border)');
       let bgCol = isChecked ? 'rgba(0,255,100,0.1)' : (isToday ? 'rgba(0,255,255,0.1)' : 'rgba(255,255,255,0.05)');
       
       grid.innerHTML += `
@@ -3515,7 +3506,7 @@ document.getElementById('nav-checkin').addEventListener('click', () => {
       btn.disabled = true;
       btn.innerHTML = '<span class="btn-content">今日已签到</span>';
     }
-  });
+  }).catch(err => toast(err.message, 'error'));
 });
 
 document.getElementById('btn-close-checkin').addEventListener('click', () => {
@@ -3523,16 +3514,16 @@ document.getElementById('btn-close-checkin').addEventListener('click', () => {
 });
 
 document.getElementById('btn-do-checkin').addEventListener('click', () => {
-  apiCall('/api/player/checkin', 'POST').then(res => {
+  API.checkin().then(res => {
     if (res.success) {
-      showToast(res.message);
+      toast(res.message);
       document.getElementById('modal-checkin').classList.remove('active');
       document.getElementById('checkin-red-dot').style.display = 'none';
-      fetchHubData(); // update money etc.
+      API.profile().then(p => setHubMoney(p.player.money)).catch(() => {});
     } else {
-      showToast(res.error, true);
+      toast(res.error, 'error');
     }
-  });
+  }).catch(err => toast(err.message, 'error'));
 });
 
 window.toggleFollowPet = async function(petInstanceId, isFollowing) {
